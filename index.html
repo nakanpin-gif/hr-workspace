@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Workspace Hub — พื้นที่ทำงานฝ่ายบุคคล</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: IBM Plex Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Thai"', 'sans-serif'],
+          },
+          colors: {
+            mintbg: '#F0FDF9',
+            mintsoft: '#ECFDF5',
+            tealprimary: '#0D9488',
+            emeraldaccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      background-color: #F0FDF9;
+      color: #1E293B;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F0FDF9; }
+    ::-webkit-scrollbar-thumb { background: #A7F3D0; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #34D399; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* SVG Donut Ring Transition */
+    .donut-ring {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeSlide 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F0FDF9] text-[#1E293B] selection:bg-emerald-100 selection:text-teal-900">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#D1FAE5] shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0D9488] to-[#10B981] flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">HR Workspace Hub</h1>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#ECFDF5] text-[#0D9488] border border-[#D1FAE5]">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                Offline-Safe Local Storage • ไม่เก็บข้อมูลส่วนบุคคลพนักงาน
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">ติดตามงานประจำเดือน • รอบงานประจำปี • ศูนย์รวมคู่มือ • ผู้ช่วย AI ค้นข้อกฎหมายแรงงาน</p>
+          </div>
+        </div>
+
+        <!-- Backup / Restore Actions -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="openApiKeyModal()" id="headerApiKeyBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-700 bg-white hover:bg-[#ECFDF5] hover:text-teal-800 border border-slate-200 transition" title="ตั้งค่า Gemini API Key สำหรับเปิดใช้งานเอง">
+            <span id="apiKeyStatusDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+            <span>ตั้งค่า AI Key</span>
+          </button>
+          <button onclick="exportData()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-teal-800 bg-[#ECFDF5] hover:bg-emerald-100 border border-[#D1FAE5] transition" title="สำรองข้อมูลเป็นไฟล์ JSON">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>สำรองข้อมูล <span class="hidden sm:inline">(Export JSON)</span></span>
+          </button>
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 transition cursor-pointer" title="กู้คืนข้อมูลจากไฟล์ JSON">
+            <svg class="w-3.5 h-3.5 text-[#0D9488]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span>กู้คืน <span class="hidden sm:inline">(Import JSON)</span></span>
+            <input type="file" accept=".json" class="hidden" onchange="importData(event)">
+          </label>
+        </div>
+      </div>
+
+      <!-- 3 Focused Navigation Tabs -->
+      <nav class="mt-3 flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="tablist">
+        <button onclick="switchTab('tasks')" id="tab-btn-tasks" class="tab-btn flex-1 min-w-max flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          ติดตามงาน & รอบงานประจำปี
+        </button>
+        <button onclick="switchTab('guides')" id="tab-btn-guides" class="tab-btn flex-1 min-w-max flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          ศูนย์รวมคู่มือ & ลิงก์งาน
+        </button>
+        <button onclick="switchTab('laws')" id="tab-btn-laws" class="tab-btn flex-1 min-w-max flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+          คลังกฎหมายแรงงาน & AI ค้นข้อกฎหมาย
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== TAB 1: ติดตามงาน & รอบงานประจำปี ==================== -->
+    <section id="tab-tasks" class="tab-panel space-y-6 animate-fade">
+
+      <!-- Top Dashboard Bar: 3 Sleek KPI Cards with Donut Rings -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- KPI 1: Monthly Routine -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#D1FAE5] shadow-xs flex items-center gap-4">
+          <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+            <svg class="w-16 h-16" viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="26" fill="none" stroke="#ECFDF5" stroke-width="6"></circle>
+              <circle id="ringMonthly" class="donut-ring" cx="32" cy="32" r="26" fill="none" stroke="#10B981" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36"></circle>
+            </svg>
+            <span id="pctMonthly" class="absolute text-sm font-bold text-[#0D9488]">0%</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-medium text-slate-500">งานประจำเดือนนี้</p>
+            <p class="text-xl font-bold text-slate-900 mt-0.5"><span id="countMonthlyDone">0</span><span class="text-sm font-normal text-slate-500"> / <span id="countMonthlyTotal">0</span> รายการ</span></p>
+            <p class="text-xs text-emerald-600 mt-0.5">Monthly Routine</p>
+          </div>
+        </div>
+
+        <!-- KPI 2: Annual Cycle -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#D1FAE5] shadow-xs flex items-center gap-4">
+          <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+            <svg class="w-16 h-16" viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="26" fill="none" stroke="#ECFDF5" stroke-width="6"></circle>
+              <circle id="ringAnnual" class="donut-ring" cx="32" cy="32" r="26" fill="none" stroke="#0D9488" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36"></circle>
+            </svg>
+            <span id="pctAnnual" class="absolute text-sm font-bold text-[#0D9488]">0%</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-medium text-slate-500">รอบงานประจำปี พ.ศ. <span id="kpiYearLabel">2569</span></p>
+            <p class="text-xl font-bold text-slate-900 mt-0.5"><span id="countAnnualDone">0</span><span class="text-sm font-normal text-slate-500"> / <span id="countAnnualTotal">0</span> รายการ</span></p>
+            <p class="text-xs text-teal-600 mt-0.5">Annual HR Cycle</p>
+          </div>
+        </div>
+
+        <!-- KPI 3: Custom Tasks -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#D1FAE5] shadow-xs flex items-center gap-4">
+          <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+            <svg class="w-16 h-16" viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="26" fill="none" stroke="#ECFDF5" stroke-width="6"></circle>
+              <circle id="ringCustom" class="donut-ring" cx="32" cy="32" r="26" fill="none" stroke="#14B8A6" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36"></circle>
+            </svg>
+            <span id="pctCustom" class="absolute text-sm font-bold text-[#0D9488]">0%</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-medium text-slate-500">งานติดตามทั่วไป</p>
+            <p class="text-xl font-bold text-slate-900 mt-0.5"><span id="countCustomDone">0</span><span class="text-sm font-normal text-slate-500"> / <span id="countCustomTotal">0</span> รายการ</span></p>
+            <p class="text-xs text-slate-500 mt-0.5">ค้างทำ <span id="countCustomPending" class="font-semibold text-amber-600">0</span> รายการ</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 1A & 1B: Side-by-side on desktop, stacked on mobile -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Section 1A: เช็กลิสต์งานประจำเดือน -->
+        <div class="bg-white rounded-2xl border border-[#D1FAE5] shadow-xs flex flex-col">
+          <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
+                เช็กลิสต์งานประจำเดือน
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">งานประจำที่ต้องทำซ้ำทุกเดือน กดรีเซ็ตได้เมื่อขึ้นเดือนใหม่</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openResetMonthlyModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium text-teal-700 bg-[#ECFDF5] hover:bg-emerald-100 border border-[#D1FAE5] transition">
+                รีเซ็ตเริ่มเดือนใหม่
+              </button>
+              <button onclick="openMonthlyModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-[#0D9488] hover:bg-teal-700 transition shadow-xs">
+                + เพิ่มงานประจำเดือน
+              </button>
+            </div>
+          </div>
+          <div id="monthlyList" class="p-4 space-y-2 flex-1"></div>
+        </div>
+
+        <!-- Section 1B: งานติดตามของฉัน (Custom To-Do) -->
+        <div class="bg-white rounded-2xl border border-[#D1FAE5] shadow-xs flex flex-col">
+          <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#0D9488]"></span>
+                งานติดตามของฉัน
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">บันทึกงานจริงที่ดูแลอยู่ งานด่วน หรือเอกสารที่ต้องติดตาม</p>
+            </div>
+            <button onclick="openCustomTaskModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-[#0D9488] hover:bg-teal-700 transition shadow-xs">
+              + เพิ่มงานใหม่
+            </button>
+          </div>
+          <!-- Filter Bar -->
+          <div class="px-4 pt-3 flex items-center gap-1.5">
+            <button onclick="setCustomFilter('all')" data-cf="all" class="cf-btn px-3 py-1 rounded-lg text-xs font-medium transition">ทั้งหมด</button>
+            <button onclick="setCustomFilter('pending')" data-cf="pending" class="cf-btn px-3 py-1 rounded-lg text-xs font-medium transition">ค้างทำ</button>
+            <button onclick="setCustomFilter('done')" data-cf="done" class="cf-btn px-3 py-1 rounded-lg text-xs font-medium transition">เสร็จแล้ว</button>
+          </div>
+          <div id="customTaskList" class="p-4 space-y-2.5 flex-1"></div>
+        </div>
+      </div>
+
+      <!-- Section 1C: ปฏิทินรอบงานประจำปี 12 เดือน -->
+      <div class="bg-white rounded-2xl border border-[#D1FAE5] shadow-xs p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 flex-wrap">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">ปฏิทินรอบงานประจำปี 12 เดือน</h2>
+            <select id="annualYearSelect" onchange="changeAnnualYear(this.value)" class="px-3 py-1.5 rounded-xl border border-[#D1FAE5] bg-[#ECFDF5] text-[#0D9488] text-sm font-bold focus:outline-none">
+              <option value="2569">พ.ศ. 2569</option>
+              <option value="2570">พ.ศ. 2570</option>
+              <option value="2571">พ.ศ. 2571</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="annualStatusFilter" onchange="renderAnnualCycle()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:border-[#0D9488]">
+              <option value="all">สถานะ: ทั้งหมด</option>
+              <option value="pending">รอดำเนินการ</option>
+              <option value="inprogress">กำลังทำ</option>
+              <option value="done">เสร็จแล้ว</option>
+            </select>
+            <button onclick="openAnnualModal()" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#0D9488] hover:bg-teal-700 transition shadow-xs">
+              + เพิ่มรอบงานประจำปี
+            </button>
+          </div>
+        </div>
+
+        <!-- Month Filter Pills -->
+        <div id="monthFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- 12-Month Grid -->
+        <div id="annualCycleGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ศูนย์รวมคู่มือ & ลิงก์งาน ==================== -->
+    <section id="tab-guides" class="tab-panel hidden space-y-6 animate-fade">
+
+      <!-- Section 2A: ลิงก์ระบบราชการที่ใช้บ่อย -->
+      <div class="bg-white rounded-2xl border border-[#D1FAE5] shadow-xs p-5">
+        <div class="mb-4">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">ลิงก์ระบบราชการที่ใช้บ่อย (Government Portals)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">คลิกเพื่อเปิดหน้าเว็บไซต์ระบบราชการในแท็บใหม่ทันที</p>
+        </div>
+        <div id="govPortalsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Section 2B: คลังคู่มือ SOP, แบบฟอร์ม และลิงก์ไฟล์งานของฉัน -->
+      <div class="space-y-4">
+        <div class="bg-white rounded-2xl border border-[#D1FAE5] shadow-xs p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input type="text" id="guideSearchInput" oninput="renderGuides()" placeholder="ค้นหาคู่มือ SOP, แบบฟอร์ม, ตารางงาน..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#0D9488]">
+            </div>
+            <button onclick="openGuideModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[#0D9488] hover:bg-teal-700 transition shadow-xs shrink-0">
+              + เพิ่มคู่มือ / ลิงก์ใหม่
+            </button>
+          </div>
+          <!-- Category Pills -->
+          <div id="guideCatPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+
+        <div id="guidesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: คลังกฎหมายแรงงาน ==================== -->
+    <section id="tab-laws" class="tab-panel hidden space-y-6 animate-fade">
+
+      <!-- Section 3A: AI Labor Law Q&A Assistant -->
+      <div class="bg-white rounded-2xl border border-[#D1FAE5] shadow-xs overflow-hidden">
+        <div class="bg-gradient-to-r from-[#0D9488] to-[#10B981] px-5 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold leading-tight">ผู้ช่วย AI ถาม-ตอบ & ค้นหาข้อกฎหมายแรงงาน</h2>
+              <p class="text-xs text-emerald-50">พิมพ์คำถามหรือเคสหน้างาน HR เพื่อค้นหามาตรา หลักเกณฑ์ และแนวทางปฏิบัติที่เกี่ยวข้อง</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="openApiKeyModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">
+              <span>🔑</span>
+              <span id="aiBannerKeyLabel">ตั้งค่า AI Key</span>
+            </button>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/20 text-white">อัปเดต พ.ร.บ. คุ้มครองแรงงาน ฉ.9 (2568)</span>
+          </div>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <!-- Scope & Query Form -->
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div class="md:col-span-1">
+              <label for="aiLawScope" class="block text-xs font-semibold text-slate-700 mb-1">ขอบเขตกฎหมาย</label>
+              <select id="aiLawScope" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:border-[#0D9488]">
+                <option value="กฎหมายแรงงานไทยทั้งหมด">ทุกหมวดกฎหมายแรงงาน</option>
+                <option value="พ.ร.บ. คุ้มครองแรงงาน (สิทธิการลา, OT, ค่าชดเชย, วินัย)">คุ้มครองแรงงาน / ลา / OT / ค่าชดเชย</option>
+                <option value="ประกันสังคมและกองทุนเงินทดแทน">ประกันสังคม & เงินทดแทน</option>
+                <option value="ความปลอดภัย อาชีวอนามัย คปอ. และ จป.">ความปลอดภัย คปอ. / จป.</option>
+                <option value="แรงงานต่างด้าว (Work Permit / ตม.30) และการจ้างงานคนพิการ">แรงงานต่างด้าว & คนพิการ</option>
+                <option value="PDPA และข้อบังคับเกี่ยวกับการทำงาน">PDPA & ข้อบังคับการทำงาน</option>
+              </select>
+            </div>
+            <div class="md:col-span-3">
+              <label for="aiLawQuery" class="block text-xs font-semibold text-slate-700 mb-1">คำถามหรือเคสหน้างาน HR ที่ต้องการค้นข้อกฎหมาย</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="aiLawQuery" onkeydown="if(event.key==='Enter'){askLaborLawAI();}" placeholder="เช่น ลาคลอด 120 วันนายจ้างจ่ายกี่วัน, ขาดงานติดกัน 3 วันเลิกจ้างได้ไหม, คิด OT วันหยุดยังไง..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#0D9488]">
+                <button id="aiAskBtn" onclick="askLaborLawAI()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#0D9488] hover:bg-teal-700 transition shadow-xs shrink-0 inline-flex items-center justify-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                  <span>ค้นหาข้อกฎหมาย</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Example Prompts -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold text-slate-500 mr-1">คำถามตัวอย่าง:</span>
+            <button onclick="useQuickPrompt('สิทธิลาคลอด 120 วัน และลาช่วยคู่สมรสคลอดบุตรตาม พ.ร.บ. ฉบับที่ 9 จ่ายค่าจ้างอย่างไร?')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F0FDF9] text-teal-800 hover:bg-[#ECFDF5] border border-[#D1FAE5] transition">ลาคลอด 120 วัน & ลาช่วยคู่สมรส</button>
+            <button onclick="useQuickPrompt('พนักงานไม่ผ่านทดลองงานตอนครบ 120 วัน ต้องจ่ายค่าชดเชยและบอกกล่าวล่วงหน้าไหม?')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F0FDF9] text-teal-800 hover:bg-[#ECFDF5] border border-[#D1FAE5] transition">ไม่ผ่านทดลองงาน 120 วัน</button>
+            <button onclick="useQuickPrompt('พนักงานขาดงานติดกัน 3 วันทำงานโดยไม่แจ้ง สามารถเลิกจ้างโดยไม่จ่ายค่าชดเชยได้หรือไม่?')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F0FDF9] text-teal-800 hover:bg-[#ECFDF5] border border-[#D1FAE5] transition">ขาดงาน 3 วันติด (ม.119)</button>
+            <button onclick="useQuickPrompt('ทำงานวันหยุดและทำ OT ในวันหยุดคิดอัตราค่าจ้างกี่เท่า และต้องพักกี่นาทีก่อนทำ OT?')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F0FDF9] text-teal-800 hover:bg-[#ECFDF5] border border-[#D1FAE5] transition">อัตรา OT วันหยุด & เวลาพัก</button>
+            <button onclick="useQuickPrompt('นายจ้างรับแรงงานต่างด้าวเข้าทำงานต้องแจ้งหน่วยงานไหนภายในกี่วัน รวมถึงการแจ้ง ตม.30?')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F0FDF9] text-teal-800 hover:bg-[#ECFDF5] border border-[#D1FAE5] transition">แจ้งเข้าแรงงานต่างด้าว & ตม.30</button>
+          </div>
+
+          <!-- AI Loading Indicator -->
+          <div id="aiLoadingBox" class="hidden rounded-xl bg-[#F0FDF9] border border-[#D1FAE5] p-4 flex items-center gap-3">
+            <div class="w-5 h-5 border-2 border-[#0D9488] border-t-transparent rounded-full animate-spin shrink-0"></div>
+            <p class="text-xs sm:text-sm font-medium text-teal-900">กำลังค้นหาข้อกฎหมาย มาตรา และแนวทางปฏิบัติ HR ที่เกี่ยวข้อง...</p>
+          </div>
+
+          <!-- AI Answer Output Box -->
+          <div id="aiAnswerBox" class="hidden rounded-2xl bg-[#F0FDF9]/80 border border-[#D1FAE5] p-4 sm:p-5 space-y-4 animate-fade">
+            <div class="flex flex-wrap items-start justify-between gap-2 border-b border-[#D1FAE5] pb-3">
+              <div class="space-y-1 min-w-0 flex-1">
+                <span id="aiAnsScopeBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white text-[#0D9488] border border-[#D1FAE5]">ขอบเขต</span>
+                <h3 id="aiAnsQuestionTitle" class="text-sm sm:text-base font-bold text-slate-900 leading-snug">คำถาม</h3>
+              </div>
+              <button onclick="saveCurrentAiAnswer()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-[#10B981] hover:bg-emerald-600 transition shadow-xs shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                <span>บันทึกคำตอบนี้เก็บไว้</span>
+              </button>
+            </div>
+            <div id="aiAnswerContent" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- Saved AI Answers History -->
+          <div id="savedAiSection" class="hidden pt-3 border-t border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <span>🔖</span>
+                <span>คำตอบข้อกฎหมายที่บันทึกไว้</span>
+                <span id="savedAiCount" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#0D9488] border border-[#D1FAE5]">0</span>
+              </h3>
+            </div>
+            <div id="savedAiList" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3B: Interactive Company Size Checker -->
+      <div class="bg-gradient-to-br from-[#ECFDF5] to-teal-50/70 rounded-2xl p-5 border border-[#D1FAE5] shadow-xs">
+        <h2 class="text-base sm:text-lg font-bold text-teal-950">เครื่องมือเช็กหน้าที่ตามขนาดองค์กร (Company Size Checker)</h2>
+        <p class="text-xs sm:text-sm text-teal-800/80 mt-0.5 mb-4">เลือกช่วงจำนวนพนักงานในสถานประกอบกิจการ เพื่อดูข้อกฎหมายแรงงานและความปลอดภัยที่ต้องปฏิบัติตาม</p>
+        <div id="headcountButtons" class="flex flex-wrap gap-2 mb-4"></div>
+        <div id="headcountResult" class="bg-white/95 rounded-xl p-4 border border-[#D1FAE5]"></div>
+      </div>
+
+      <!-- Section 3C: Searchable Legal Reference Library (8 Categories) -->
+      <div class="space-y-4">
+        <div class="bg-white rounded-2xl border border-[#D1FAE5] shadow-xs p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-slate-900">ฐานข้อมูลสรุปกฎหมายแรงงาน 8 หมวดหลัก</h2>
+            <span class="text-xs text-slate-500">คลิกแต่ละหมวดเพื่อดูรายละเอียดและจดโน้ตระเบียบเฉพาะของบริษัท</span>
+          </div>
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" id="lawSearchInput" oninput="renderLaws()" placeholder="ค้นหาคำสำคัญใน 8 หมวด เช่น ลาคลอด 120 วัน, OT, ค่าชดเชย, สปส.1-10, คปอ., คสพ., คนพิการ, ตม.30, PDPA..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#0D9488]">
+          </div>
+          <div id="lawCatChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+
+        <div id="lawsList" class="space-y-3"></div>
+
+        <!-- Legal Disclaimer -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-500 flex items-start gap-2">
+          <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <p><strong>หมายเหตุ:</strong> ข้อมูลกฎหมายและคำตอบจากผู้ช่วย AI ในคลังนี้จัดทำขึ้นเพื่อเป็นคู่มืออ้างอิงเบื้องต้นสำหรับการปฏิบัติงาน HR กรุณาตรวจสอบประกาศกฎกระทรวงหรือกฎหมายฉบับแก้ไขเพิ่มเติมล่าสุดจากหน่วยงานราชการที่เกี่ยวข้องเมื่อต้องใช้ดำเนินการทางกฎหมาย</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-auto bg-white border-t border-[#D1FAE5] py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>HR Workspace Hub • บันทึกข้อมูลอัตโนมัติในเครื่องของคุณ (ไม่มีการเก็บข้อมูลส่วนบุคคลพนักงาน)</p>
+      <p>แนะนำให้กด <strong>สำรองข้อมูล (Export JSON)</strong> เป็นระยะเพื่อป้องกันข้อมูลสูญหายจากการล้างแคช</p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal: Monthly Task -->
+  <div id="monthlyModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-[#D1FAE5] animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="monthlyModalTitle" class="text-base font-bold text-slate-900">เพิ่มงานประจำเดือน</h3>
+        <button onclick="closeModal('monthlyModal')" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่องานประจำเดือน *</label>
+          <input type="text" id="mTitleInput" placeholder="เช่น ยื่นส่งเงินสมทบประกันสังคม (สปส. 1-10)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0D9488]">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">กำหนดเวลา / ป้ายกำกับ</label>
+          <input type="text" id="mDueInput" placeholder="เช่น ทุกวันที่ 15, สิ้นเดือน, วันที่ 25" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0D9488]">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ลิงก์ไฟล์งาน / Google Sheets (ถ้ามี)</label>
+          <input type="url" id="mLinkInput" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0D9488]">
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-6">
+        <button onclick="closeModal('monthlyModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">ยกเลิก</button>
+        <button onclick="saveMonthlyModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#0D9488] text-white hover:bg-teal-700">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Reset Monthly -->
+  <div id="resetMonthlyModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-[#D1FAE5] animate-fade text-center">
+      <div class="w-12 h-12 rounded-full bg-[#ECFDF5] text-[#0D9488] flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">รีเซ็ตเช็กลิสต์เริ่มเดือนใหม่?</h3>
+      <p class="text-xs text-slate-500 mt-1.5">ระบบจะล้างเครื่องหมายถูกทั้งหมดในรายการงานประจำเดือน เพื่อพร้อมใช้งานสำหรับเดือนใหม่</p>
+      <div class="flex justify-center gap-2 mt-5">
+        <button onclick="closeModal('resetMonthlyModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">ยกเลิก</button>
+        <button onclick="confirmResetMonthly()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#0D9488] text-white hover:bg-teal-700">ยืนยันรีเซ็ต</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Custom To-Do Task -->
+  <div id="customTaskModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-[#D1FAE5] animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="customModalTitle" class="text-base font-bold text-slate-900">เพิ่มงานติดตามใหม่</h3>
+        <button onclick="closeModal('customTaskModal')" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่องาน *</label>
+          <input type="text" id="cTitleInput" placeholder="เช่น ทบทวนแบบฟอร์มประเมินผลการปฏิบัติงาน" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0D9488]">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">หมวดหมู่</label>
+            <select id="cCatInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#0D9488]">
+              <option value="ทั่วไป">ทั่วไป</option>
+              <option value="เอกสารราชการ">เอกสารราชการ</option>
+              <option value="สรรหา-รับเข้า">สรรหา-รับเข้า</option>
+              <option value="ประเมินผล">ประเมินผล</option>
+              <option value="ความปลอดภัย">ความปลอดภัย</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ความสำคัญ</label>
+            <select id="cPriorityInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#0D9488]">
+              <option value="normal">ปกติ</option>
+              <option value="urgent">ด่วนมาก</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">กำหนดส่ง (วันที่)</label>
+            <input type="date" id="cDueInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0D9488]">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ลิงก์ไฟล์งาน (ถ้ามี)</label>
+            <input type="url" id="cLinkInput" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0D9488]">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">โน้ตสั้นๆ</label>
+          <textarea id="cNoteInput" rows="2" placeholder="รายละเอียดเพิ่มเติม (ไม่ใส่ข้อมูลส่วนตัวพนักงาน)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0D9488]"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-6">
+        <button onclick="closeModal('customTaskModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">ยกเลิก</button>
+        <button onclick="saveCustomTaskModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#0D9488] text-white hover:bg-teal-700">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Annual Cycle Task -->
+  <div id="annualModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-[#D1FAE5] animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="annualModalTitle" class="text-base font-bold text-slate-900">เพิ่มรอบงานประจำปี</h3>
+        <button onclick="closeModal('annualModal')" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <div class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">เดือน</label>
+            <select id="aMonthInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#0D9488]"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">หมวดหมู่</label>
+            <select id="aCatInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#0D9488]">
+              <option value="กฎหมายบังคับ">กฎหมายบังคับ</option>
+              <option value="งาน HR ประจำปี">งาน HR ประจำปี</option>
+              <option value="ความปลอดภัย">ความปลอดภัย</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่องาน / รายการ *</label>
+          <input type="text" id="aTitleInput" placeholder="เช่น ยื่นแบบแสดงสภาพการจ้าง (คร.11)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0D9488]">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ลิงก์ไฟล์งาน / ระบบที่เกี่ยวข้อง (ถ้ามี)</label>
+          <input type="url" id="aLinkInput" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0D9488]">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">โน้ตสั้นๆ</label>
+          <textarea id="aNoteInput" rows="2" placeholder="บันทึกเตือนความจำหรือขั้นตอน..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0D9488]"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-6">
+        <button onclick="closeModal('annualModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">ยกเลิก</button>
+        <button onclick="saveAnnualModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#0D9488] text-white hover:bg-teal-700">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Guide / Quick Link -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-[#D1FAE5] animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="guideModalTitle" class="text-base font-bold text-slate-900">เพิ่มคู่มือ / ลิงก์ใหม่</h3>
+        <button onclick="closeModal('guideModal')" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อคู่มือ / ไฟล์งาน *</label>
+          <input type="text" id="gTitleInput" placeholder="เช่น SOP แนวปฏิบัติการขออนุมัติทำงานล่วงเวลา (OT)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0D9488]">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">หมวดหมู่</label>
+          <select id="gCatInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#0D9488]">
+            <option value="เวลาทำงาน & OT">เวลาทำงาน & OT</option>
+            <option value="รับเข้า & ปฐมนิเทศ">รับเข้า & ปฐมนิเทศ</option>
+            <option value="กฎหมาย & เอกสารราชการ">กฎหมาย & เอกสารราชการ</option>
+            <option value="แรงงานต่างด้าว">แรงงานต่างด้าว</option>
+            <option value="ประเมินผล & สวัสดิการ">ประเมินผล & สวัสดิการ</option>
+            <option value="ความปลอดภัย / จป.">ความปลอดภัย / จป.</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ลิงก์ Google Sheets / Drive / Docs (URL)</label>
+          <input type="url" id="gUrlInput" placeholder="https://docs.google.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0D9488]">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">สรุปเนื้อหา / ขั้นตอนย่อ (SOP Summary)</label>
+          <textarea id="gDescInput" rows="3" placeholder="อธิบายย่อๆ ว่าไฟล์นี้ใช้ทำอะไร หรือสรุปขั้นตอนสำคัญ..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0D9488]"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-6">
+        <button onclick="closeModal('guideModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">ยกเลิก</button>
+        <button onclick="saveGuideModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#0D9488] text-white hover:bg-teal-700">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Gemini API Key Settings (Standalone Mode) -->
+  <div id="apiKeyModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-[#D1FAE5] animate-fade">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span>🔑</span>
+          <span>ตั้งค่า Gemini API Key (สำหรับเปิดไฟล์เอง)</span>
+        </h3>
+        <button onclick="closeModal('apiKeyModal')" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+
+      <div class="bg-[#F0FDF9] border border-[#D1FAE5] rounded-xl p-3 text-xs text-teal-900 space-y-1 mb-4">
+        <p>• <strong>เมื่อเปิดไฟล์บนคอมตัวเองหรือ Netlify:</strong> ใส่ API Key ที่ขอฟรีจาก Google AI Studio เพื่อให้ปุ่ม "ค้นหาข้อกฎหมาย" ทำงานได้</p>
+        <p>• <strong>ความปลอดภัย:</strong> Key จะถูกเก็บเฉพาะในเบราว์เซอร์เครื่องนี้เท่านั้น และ <u>ไม่ถูกส่งออก</u> ไปกับไฟล์สำรองข้อมูล (Export JSON)</p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Gemini API Key</label>
+          <div class="flex gap-2">
+            <input type="password" id="apiKeyInput" autocomplete="off" placeholder="AIzaSy..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:border-[#0D9488]">
+            <button type="button" onclick="toggleApiKeyVisibility()" id="toggleKeyVisBtn" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0">แสดง</button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1.5">
+            ยังไม่มี Key? ขอฟรีได้ที่
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[#0D9488] font-semibold hover:underline">Google AI Studio (aistudio.google.com/apikey) ↗</a>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 mt-6">
+        <button onclick="clearApiKey()" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 transition">ล้าง Key ที่เก็บไว้</button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeModal('apiKeyModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">ยกเลิก</button>
+          <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#0D9488] text-white hover:bg-teal-700">บันทึก Key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+    <span class="text-emerald-400">✓</span>
+    <span id="toastMsg">บันทึกเรียบร้อย</span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'hr_workspace_hub_v2';
+    const API_KEY_STORAGE = 'hr_workspace_gemini_key';
+
+    const MONTHS_TH = [
+      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    ];
+    const MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+    // ==================== DEFAULT DATA ====================
+    const DEFAULT_MONTHLY = [
+      { id: 'mr1', title: 'สรุปเวลาทำงาน ขาด ลา มาสาย และชั่วโมง OT', due: 'วันที่ 25 / สิ้นเดือน', link: '', done: false },
+      { id: 'mr2', title: 'ตรวจสอบและสรุปยอดเงินเดือน / ส่งสลิปเงินเดือน', due: 'สิ้นเดือน', link: '', done: false },
+      { id: 'mr3', title: 'ยื่นส่งเงินสมทบประกันสังคม (สปส. 1-10)', due: 'ภายในวันที่ 15', link: 'https://www.sso.go.th', done: false },
+      { id: 'mr4', title: 'แจ้งเข้า-ออกผู้ประกันตน (สปส. 1-03 / สปส. 6-09)', due: 'ทุกเดือน', link: 'https://www.sso.go.th', done: false },
+      { id: 'mr5', title: 'ยื่นภาษีหัก ณ ที่จ่าย (ภ.ง.ด. 1)', due: 'ภายในวันที่ 15 (ออนไลน์)', link: 'https://efiling.rd.go.th', done: false },
+      { id: 'mr6', title: 'ตรวจสอบเอกสาร/วันหมดอายุแรงงานต่างด้าว (Work Permit / บัตรชมพู / ตม.30)', due: 'ทุกต้นเดือน', link: '', done: false },
+      { id: 'mr7', title: 'อัปเดตทะเบียนประวัติพนักงานเข้าใหม่-ลาออก', due: 'สิ้นเดือน', link: '', done: false }
+    ];
+
+    const DEFAULT_CUSTOM_TASKS = [
+      { id: 'ct1', title: 'ทบทวนแบบฟอร์มประเมินผลการปฏิบัติงาน', cat: 'ประเมินผล', priority: 'normal', due: '', link: '', note: 'เช็กเกณฑ์คะแนนให้สอดคล้องกับเป้าหมายปีนี้', done: false },
+      { id: 'ct2', title: 'จัดเตรียมเอกสารรับการตรวจ Audit', cat: 'เอกสารราชการ', priority: 'urgent', due: '', link: '', note: 'เตรียมข้อบังคับการทำงาน, ทะเบียนลูกจ้าง และเอกสาร คปอ.', done: false },
+      { id: 'ct3', title: 'ตรวจสอบเอกสารต่ออายุใบอนุญาตทำงานพนักงานต่างด้าว', cat: 'เอกสารราชการ', priority: 'normal', due: '', link: '', note: 'เช็กล่วงหน้าอย่างน้อย 30-60 วัน', done: false }
+    ];
+
+    function createDefaultAnnualTasks() {
+      return {
+        0: [
+          { id: 'an0-1', title: 'ยื่นแบบแสดงสภาพการจ้าง (คร.11 / i-Single Form) ภายใน 31 ม.ค.', cat: 'กฎหมายบังคับ', status: 'pending', link: 'https://eservice.labour.go.th', note: '' },
+          { id: 'an0-2', title: 'แจ้งผลการปฏิบัติตามกฎหมายจ้างงานคนพิการ (ม.33/34/35)', cat: 'กฎหมายบังคับ', status: 'pending', link: 'https://dep.go.th', note: '' },
+          { id: 'an0-3', title: 'ประกาศวันหยุดตามประเพณีประจำปี (ไม่น้อยกว่า 13 วัน)', cat: 'กฎหมายบังคับ', status: 'pending', link: '', note: '' }
+        ],
+        1: [
+          { id: 'an1-1', title: 'ยื่นสรุปภาษีประจำปี (ภ.ง.ด. 1ก) และออกหนังสือรับรอง 50 ทวิ', cat: 'กฎหมายบังคับ', status: 'pending', link: 'https://efiling.rd.go.th', note: '' },
+          { id: 'an1-2', title: 'ส่งรายงานกองทุนเงินทดแทน (กท.20 ก)', cat: 'กฎหมายบังคับ', status: 'pending', link: 'https://www.sso.go.th', note: '' }
+        ],
+        2: [
+          { id: 'an2-1', title: 'ยื่นรับรองหลักสูตรและสรุปการฝึกอบรมประจำปี (พ.ร.บ. พัฒนาฝีมือแรงงาน 50%)', cat: 'กฎหมายบังคับ', status: 'pending', link: 'https://www.dsd.go.th', note: 'ภายใน 31 มี.ค. (สำหรับองค์กร 100 คนขึ้นไป)' }
+        ],
+        3: [
+          { id: 'an3-1', title: 'ประชุมคณะกรรมการสวัสดิการ (คสพ.) / คปอ. ไตรมาส 1-2', cat: 'ความปลอดภัย', status: 'pending', link: '', note: '' }
+        ],
+        4: [],
+        5: [
+          { id: 'an5-1', title: 'ตรวจสุขภาพประจำปีและตรวจสุขภาพตามปัจจัยเสี่ยง', cat: 'ความปลอดภัย', status: 'pending', link: '', note: '' }
+        ],
+        6: [
+          { id: 'an6-1', title: 'ตรวจสอบวาระ/จัดเลือกตั้งคณะกรรมการผู้แทนลูกจ้าง (คสพ. / คปอ. ตามรอบวาระ)', cat: 'กฎหมายบังคับ', status: 'pending', link: '', note: '' }
+        ],
+        7: [],
+        8: [
+          { id: 'an8-1', title: 'จัดอบรมและฝึกซ้อมดับเพลิงและอพยพหนีไฟประจำปี', cat: 'ความปลอดภัย', status: 'pending', link: '', note: 'อย่างน้อยปีละ 1 ครั้ง' }
+        ],
+        9: [
+          { id: 'an9-1', title: 'ทบทวนข้อบังคับเกี่ยวกับการทำงานให้สอดคล้องกฎหมายล่าสุด', cat: 'กฎหมายบังคับ', status: 'pending', link: '', note: '' }
+        ],
+        10: [
+          { id: 'an10-1', title: 'วางแผนอัตรากำลังและแผนฝึกอบรมประจำปีถัดไป', cat: 'งาน HR ประจำปี', status: 'pending', link: '', note: '' }
+        ],
+        11: [
+          { id: 'an11-1', title: 'ประเมินผลการปฏิบัติงานประจำปี', cat: 'งาน HR ประจำปี', status: 'pending', link: '', note: '' },
+          { id: 'an11-2', title: 'สรุปสถิติขาด-ลา-มาสาย และคัดเลือกพนักงานดีเด่นประจำปี', cat: 'งาน HR ประจำปี', status: 'pending', link: '', note: '' },
+          { id: 'an11-3', title: 'จัดทำปฏิทินวันหยุดประจำปีหน้า', cat: 'กฎหมายบังคับ', status: 'pending', link: '', note: '' }
+        ]
+      };
+    }
+
+    const GOV_PORTALS = [
+      { name: 'สำนักงานประกันสังคม', sub: 'SSO e-Service (สปส.1-10, 1-03, 6-09)', url: 'https://www.sso.go.th' },
+      { name: 'กรมสวัสดิการและคุ้มครองแรงงาน', sub: 'i-Single Form (คร.11, คปอ.)', url: 'https://eservice.labour.go.th' },
+      { name: 'กรมพัฒนาฝีมือแรงงาน', sub: 'DSD e-Service (รับรองหลักสูตร, สท.2)', url: 'https://www.dsd.go.th' },
+      { name: 'กรมสรรพากร', sub: 'e-Filing (ภ.ง.ด.1, ภ.ง.ด.1ก)', url: 'https://efiling.rd.go.th' },
+      { name: 'กองทุนส่งเสริมฯ คนพิการ (พก.)', sub: 'รายงานจ้างงานคนพิการ ม.33/34/35', url: 'https://dep.go.th' },
+      { name: 'กรมการจัดหางาน', sub: 'ระบบบริการแรงงานต่างด้าว (Work Permit)', url: 'https://www.doe.go.th' },
+      { name: 'ระบบแจ้งที่พักอาศัย ตม.30', sub: 'สำนักงานตรวจคนเข้าเมือง', url: 'https://tm30.immigration.go.th' }
+    ];
+
+    const GUIDE_CATEGORIES = [
+      'ทั้งหมด', 'เวลาทำงาน & OT', 'รับเข้า & ปฐมนิเทศ', 'กฎหมาย & เอกสารราชการ',
+      'แรงงานต่างด้าว', 'ประเมินผล & สวัสดิการ', 'ความปลอดภัย / จป.'
+    ];
+
+    const DEFAULT_GUIDES = [
+      { id: 'g1', title: 'ฐานข้อมูลพนักงาน Master Data & Dashboard (Google Sheets)', cat: 'รับเข้า & ปฐมนิเทศ', url: '', desc: 'ลิงก์ไปยัง Google Sheets หลักของบริษัท (เก็บข้อมูลจริงใน Drive ที่จำกัดสิทธิ์เข้าถึง)' },
+      { id: 'g2', title: 'ตารางคำนวณชั่วโมง OT และสรุปวันลาประจำปี', cat: 'เวลาทำงาน & OT', url: '', desc: 'ชีตสรุปเวลาทำงาน ขาด ลา มาสาย และคำนวณค่าล่วงเวลา 1.5x / 2x / 3x' },
+      { id: 'g3', title: 'SOP แนวปฏิบัติการขออนุมัติทำงานล่วงเวลา (OT)', cat: 'เวลาทำงาน & OT', url: '', desc: 'ขั้นตอนขออนุมัติล่วงหน้า การพัก 20 นาทีเมื่อทำเกิน 2 ชม. และรอบตัดบัญชี' },
+      { id: 'g4', title: 'คู่มือและเช็กลิสต์ปฐมนิเทศพนักงานใหม่', cat: 'รับเข้า & ปฐมนิเทศ', url: '', desc: 'เอกสารสัญญาจ้าง, แนะนำข้อบังคับ, สวัสดิการ และส่งมอบอุปกรณ์วันแรก' },
+      { id: 'g5', title: 'แบบฟอร์มประเมินผลการปฏิบัติงานและเกณฑ์ให้คะแนน', cat: 'ประเมินผล & สวัสดิการ', url: '', desc: 'แบบประเมินทดลองงานและประเมินประจำปี พร้อมเกณฑ์ KPIs' },
+      { id: 'g6', title: 'แฟ้มเอกสารรับการตรวจ Audit และเอกสารยื่น i-Single Form', cat: 'กฎหมาย & เอกสารราชการ', url: '', desc: 'รวมไฟล์สำเนา คร.11, ข้อบังคับการทำงาน, ทะเบียนลูกจ้าง และรายงาน คปอ.' },
+      { id: 'g7', title: 'คู่มือขั้นตอนรับเข้า-แจ้งเข้าออก แรงงานต่างด้าว & ตม.30', cat: 'แรงงานต่างด้าว', url: '', desc: 'ขั้นตอนแจ้งเข้า-ออกภายใน 15 วัน, แจ้ง ตม.30 ภายใน 24 ชม. และรายงานตัว 90 วัน' }
+    ];
+
+    const HEADCOUNT_DATA = {
+      '1-9': {
+        label: '1–9 คน',
+        title: 'หน้าที่ตามกฎหมายสำหรับองค์กรขนาด 1–9 คน',
+        items: [
+          'ขึ้นทะเบียนนายจ้างและแจ้งเข้าผู้ประกันตน (สปส. 1-03) ภายใน 30 วันตั้งแต่มีลูกจ้างคนแรก',
+          'ขึ้นทะเบียนกองทุนเงินทดแทน และรายงานค่าจ้างประจำปี (กท.20 ก)',
+          'ปฏิบัติตาม พ.ร.บ. คุ้มครองแรงงาน (เวลาทำงาน, วันหยุดประเพณี 13 วัน, สิทธิการลา, OT, ค่าชดเชย)',
+          'ปฏิบัติตาม PDPA (จัดทำ Privacy Notice แจ้งผู้สมัครและพนักงาน)',
+          'แต่งตั้ง จป.หัวหน้างาน / จป.บริหาร (ตามประเภทกิจการที่กฎกระทรวงกำหนด)'
+        ]
+      },
+      '10-49': {
+        label: '10–49 คน',
+        title: 'หน้าที่ตามกฎหมายสำหรับองค์กรขนาด 10–49 คน',
+        items: [
+          'ปฏิบัติตามทุกข้อของกลุ่ม 1–9 คน',
+          'จัดทำ "ข้อบังคับเกี่ยวกับการทำงาน" เป็นภาษาไทยและประกาศให้ลูกจ้างทราบภายใน 15 วัน',
+          'จัดทำทะเบียนลูกจ้างและเอกสารการจ่ายค่าจ้าง/ค่าล่วงเวลา เก็บไว้ไม่น้อยกว่า 2 ปี',
+          'ยื่นแบบแสดงสภาพการจ้างและสภาพการทำงาน (คร.11 / i-Single Form) ภายใน 31 ม.ค. ของทุกปี',
+          'จัดฝึกซ้อมดับเพลิงและอพยพหนีไฟอย่างน้อยปีละ 1 ครั้ง และอบรมดับเพลิงขั้นต้นไม่น้อยกว่า 40%'
+        ]
+      },
+      '50-99': {
+        label: '50–99 คน',
+        title: 'หน้าที่ตามกฎหมายสำหรับองค์กรขนาด 50–99 คน',
+        items: [
+          'ปฏิบัติตามทุกข้อของกลุ่ม 10–49 คน',
+          'จัดตั้ง "คณะกรรมการสวัสดิการในสถานประกอบกิจการ (คสพ.)" อย่างน้อย 5 คน วาระ 2 ปี ประชุมอย่างน้อยทุก 3 เดือน',
+          'จัดตั้ง "คณะกรรมการความปลอดภัยฯ (คปอ.)" ประชุมอย่างน้อยเดือนละ 1 ครั้ง',
+          'จัดให้มี จป.ระดับเทคนิค (กรณีเป็นสถานประกอบกิจการกลุ่ม 1 เช่น โรงงาน/การผลิต)'
+        ]
+      },
+      '100-199': {
+        label: '100–199 คน',
+        title: 'หน้าที่ตามกฎหมายสำหรับองค์กรขนาด 100–199 คน',
+        items: [
+          'ปฏิบัติตามทุกข้อของกลุ่ม 50–99 คน',
+          'กฎหมายจ้างงานคนพิการ (100:1): จ้างงานคนพิการ (ม.33) หรือส่งเงินเข้ากองทุน (ม.34) หรือให้สัมปทาน/ฝึกอาชีพ (ม.35)',
+          'พ.ร.บ. พัฒนาฝีมือแรงงาน: จัดอบรมพัฒนาทักษะพนักงานไม่น้อยกว่า 50% ของลูกจ้างทั้งหมดต่อปี และยื่นรับรองภายใน 31 มี.ค.',
+          'จัดให้มี "จป.ระดับวิชาชีพ" ประจำสถานประกอบกิจการ (สำหรับกิจการกลุ่ม 1 เช่น โรงงาน/การผลิต/ก่อสร้าง)'
+        ]
+      },
+      '200+': {
+        label: '200+ คน',
+        title: 'หน้าที่ตามกฎหมายสำหรับองค์กรขนาด 200 คนขึ้นไป',
+        items: [
+          'ปฏิบัติตามทุกข้อของกลุ่ม 100–199 คน (คำนวณสัดส่วนคนพิการ 100:1 เศษเกิน 50 ปัดขึ้นเป็น 1 คน)',
+          'จัดให้มีพยาบาลประจำและแพทย์ตรวจรักษาในสถานประกอบกิจการตามเกณฑ์กฎกระทรวงสวัสดิการ',
+          'ยกระดับระบบบริหารความปลอดภัย (จป.วิชาชีพ, คปอ. ตามสัดส่วน, ตรวจวัดสภาพแวดล้อมครบถ้วน)',
+          'วางระบบบริหารข้อมูล PDPA และกำหนดมาตรการรักษาความมั่นคงปลอดภัยของข้อมูลพนักงานอย่างเคร่งครัด'
+        ]
+      }
+    };
+
+    const LAW_PILLARS = [
+      {
+        id: 'law1',
+        cat: '1. สิทธิการลา',
+        title: '1. สิทธิการลา (อัปเดต พ.ร.บ. คุ้มครองแรงงาน ฉบับที่ 9 พ.ศ. 2568)',
+        badge: 'อัปเดตใหม่ พ.ศ. 2568',
+        highlight: true,
+        keywords: 'ลาคลอด 120 วัน เลี้ยงดูบุตร คู่สมรส ลาป่วย ลากิจ ลาพักผ่อน ลาทำหมัน ทหาร',
+        html: `
+          <div class="overflow-x-auto rounded-xl border border-[#D1FAE5]">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="bg-[#ECFDF5] text-teal-900">
+                <tr>
+                  <th class="p-2.5 border-b border-[#D1FAE5] font-semibold">ประเภทการลา</th>
+                  <th class="p-2.5 border-b border-[#D1FAE5] font-semibold">สิทธิวันลา</th>
+                  <th class="p-2.5 border-b border-[#D1FAE5] font-semibold">การจ่ายค่าจ้างและเงื่อนไข</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr class="bg-emerald-50/40"><td class="p-2.5 font-semibold text-teal-900">ลาคลอดบุตร <span class="text-[10px] bg-emerald-100 text-teal-800 px-1.5 py-0.5 rounded">ใหม่ 2568</span></td><td class="p-2.5 font-semibold">ไม่เกิน 120 วัน (รวมวันหยุด)</td><td class="p-2.5">นายจ้างจ่ายค่าจ้างไม่เกิน <strong>60 วัน</strong></td></tr>
+                <tr class="bg-emerald-50/40"><td class="p-2.5 font-semibold text-teal-900">ลาต่อเนื่องเลี้ยงดูบุตรป่วย/พิการ <span class="text-[10px] bg-emerald-100 text-teal-800 px-1.5 py-0.5 rounded">ใหม่ 2568</span></td><td class="p-2.5 font-semibold">ไม่เกิน 15 วัน</td><td class="p-2.5">ต้องมีใบรับรองแพทย์ นายจ้างจ่ายค่าจ้าง <strong>50%</strong></td></tr>
+                <tr class="bg-emerald-50/40"><td class="p-2.5 font-semibold text-teal-900">ลาช่วยเหลือคู่สมรสคลอดบุตร <span class="text-[10px] bg-emerald-100 text-teal-800 px-1.5 py-0.5 rounded">ใหม่ 2568</span></td><td class="p-2.5 font-semibold">ไม่เกิน 15 วัน (ภายใน 90 วัน)</td><td class="p-2.5">คู่สมรสจดทะเบียน นายจ้างจ่ายค่าจ้าง <strong>100%</strong></td></tr>
+                <tr><td class="p-2.5 font-medium">ลาป่วย</td><td class="p-2.5">เท่าที่ป่วยจริง</td><td class="p-2.5">ได้ค่าจ้างไม่เกิน <strong>30 วันทำงาน/ปี</strong> (ลา 3 วันทำงานขึ้นไปขอใบรับรองแพทย์ได้)</td></tr>
+                <tr><td class="p-2.5 font-medium">ลากิจอันจำเป็น</td><td class="p-2.5">ไม่น้อยกว่า 3 วันทำงาน/ปี</td><td class="p-2.5">ได้รับค่าจ้าง <strong>100%</strong></td></tr>
+                <tr><td class="p-2.5 font-medium">ลาพักผ่อนประจำปี</td><td class="p-2.5">ไม่น้อยกว่า 6 วันทำงาน/ปี</td><td class="p-2.5">เมื่อทำงานครบ 1 ปี (ได้รับค่าจ้าง 100%)</td></tr>
+                <tr><td class="p-2.5 font-medium">ลาทำหมัน</td><td class="p-2.5">ตามที่แพทย์กำหนด</td><td class="p-2.5">ได้รับค่าจ้าง 100%</td></tr>
+                <tr><td class="p-2.5 font-medium">ลารับราชการทหาร</td><td class="p-2.5">ตามหมายเรียก</td><td class="p-2.5">ได้รับค่าจ้างไม่เกิน <strong>60 วัน/ปี</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        `
+      },
+      {
+        id: 'law2',
+        cat: '2. ค่าจ้าง OT และวันหยุด',
+        title: '2. ค่าจ้าง เวลาทำงาน วันหยุด และอัตราค่าล่วงเวลา (OT)',
+        badge: 'OT 1.5x / 2x / 3x',
+        keywords: 'ค่าจ้าง เวลาทำงาน 8 ชั่วโมง 48 ชั่วโมง พัก 20 นาที OT ล่วงเวลา วันหยุดประเพณี 13 วัน',
+        html: `
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+            <li><strong>เวลาทำงานปกติ:</strong> ไม่เกิน 8 ชั่วโมง/วัน และไม่เกิน 48 ชั่วโมง/สัปดาห์ (งานอันตรายต่อสุขภาพไม่เกิน 7 ชม./วัน และ 42 ชม./สัปดาห์)</li>
+            <li><strong>เวลาพัก:</strong> ไม่น้อยกว่า 1 ชั่วโมง หลังจากทำงานมาแล้วไม่เกิน 5 ชั่วโมง (และต้องให้พักอย่างน้อย <strong>20 นาที</strong> ก่อนเริ่มทำ OT กรณีทำ OT ต่อเนื่องเกิน 2 ชั่วโมง)</li>
+            <li><strong>OT วันทำงานปกติ:</strong> ไม่น้อยกว่า <strong>1.5 เท่า</strong> ของอัตราค่าจ้างต่อชั่วโมง</li>
+            <li><strong>ทำงานในวันหยุด (ในเวลาปกติ):</strong> พนักงานรายเดือนจ่ายเพิ่ม <strong>1 เท่า</strong> / พนักงานรายวันจ่าย <strong>2 เท่า</strong></li>
+            <li><strong>OT ในวันหยุด:</strong> ไม่น้อยกว่า <strong>3 เท่า</strong> ของอัตราค่าจ้างต่อชั่วโมง</li>
+            <li><strong>วันหยุดประจำสัปดาห์ & วันหยุดประเพณี:</strong> วันหยุดประจำสัปดาห์ไม่น้อยกว่า 1 วัน/สัปดาห์ และวันหยุดตามประเพณีไม่น้อยกว่า <strong>13 วัน/ปี</strong> (รวมวันแรงงานแห่งชาติ)</li>
+          </ul>
+        `
+      },
+      {
+        id: 'law3',
+        cat: '3. ทดลองงานและค่าชดเชย',
+        title: '3. ทดลองงาน การบอกกล่าวล่วงหน้า และค่าชดเชยตามอายุงาน (6 อัตรา)',
+        badge: '30 – 400 วัน',
+        keywords: 'ทดลองงาน 119 วัน 120 วัน เลิกจ้าง ค่าชดเชย บอกกล่าวล่วงหน้า',
+        html: `
+          <div class="space-y-3">
+            <p class="text-xs sm:text-sm text-slate-700 bg-amber-50/70 border border-amber-200 rounded-xl p-3"><strong>ข้อควรรู้เรื่องทดลองงาน:</strong> กฎหมายไม่ได้กำหนดคำว่า "ทดลองงาน" แยกต่างหาก ลูกจ้างทดลองงานถือเป็นลูกจ้างเต็มตัว หากทำงานครบ <strong>120 วัน</strong> (รวมวันหยุด) แล้วถูกเลิกจ้างโดยไม่มีความผิดร้ายแรง นายจ้างต้องจ่ายค่าชดเชย 30 วัน และต้องบอกกล่าวล่วงหน้า 1 งวดค่าจ้าง</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead class="bg-slate-50 text-slate-800">
+                  <tr>
+                    <th class="p-2.5 border-b border-slate-200 font-semibold">อายุงานติดต่อกัน</th>
+                    <th class="p-2.5 border-b border-slate-200 font-semibold">อัตราค่าชดเชย</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr><td class="p-2.5">ครบ 120 วัน แต่ไม่ครบ 1 ปี</td><td class="p-2.5 font-semibold text-teal-800">30 วัน</td></tr>
+                  <tr><td class="p-2.5">ครบ 1 ปี แต่ไม่ครบ 3 ปี</td><td class="p-2.5 font-semibold text-teal-800">90 วัน</td></tr>
+                  <tr><td class="p-2.5">ครบ 3 ปี แต่ไม่ครบ 6 ปี</td><td class="p-2.5 font-semibold text-teal-800">180 วัน</td></tr>
+                  <tr><td class="p-2.5">ครบ 6 ปี แต่ไม่ครบ 10 ปี</td><td class="p-2.5 font-semibold text-teal-800">240 วัน</td></tr>
+                  <tr><td class="p-2.5">ครบ 10 ปี แต่ไม่ครบ 20 ปี</td><td class="p-2.5 font-semibold text-teal-800">300 วัน</td></tr>
+                  <tr><td class="p-2.5">ครบ 20 ปีขึ้นไป</td><td class="p-2.5 font-semibold text-teal-800">400 วัน</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'law4',
+        cat: '4. ประกันสังคมและเงินทดแทน',
+        title: '4. ประกันสังคม และกองทุนเงินทดแทน',
+        badge: 'สปส.1-03 / 6-09 / 1-10',
+        keywords: 'ประกันสังคม กองทุนเงินทดแทน สปส 1-03 6-09 1-10 กท.20 ก กท.16',
+        html: `
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+            <li><strong>แจ้งขึ้นทะเบียนผู้ประกันตน (สปส. 1-03):</strong> ยื่นภายใน <strong>30 วัน</strong> นับแต่วันที่ลูกจ้างเข้าทำงาน</li>
+            <li><strong>แจ้งสิ้นสุดความเป็นผู้ประกันตน (สปส. 6-09):</strong> ยื่นภายใน <strong>วันที่ 15 ของเดือนถัดไป</strong></li>
+            <li><strong>นำส่งเงินสมทบประจำเดือน (สปส. 1-10):</strong> ยื่นและชำระภายใน <strong>วันที่ 15 ของเดือนถัดไป</strong></li>
+            <li><strong>กองทุนเงินทดแทน (กท.20 ก):</strong> รายงานค่าจ้างประจำปีและชำระเงินสมทบช่วง ม.ค.–ก.พ. ของทุกปี และแจ้งการประสบอันตราย (กท.16) ภายใน 15 วันเมื่อเกิดอุบัติเหตุจากการทำงาน</li>
+          </ul>
+        `
+      },
+      {
+        id: 'law5',
+        cat: '5. ความปลอดภัย คปอ. และ จป.',
+        title: '5. ความปลอดภัย อาชีวอนามัย คปอ. และ จป.',
+        badge: '50+ คน • ซ้อมหนีไฟ',
+        keywords: 'คปอ จป ดับเพลิง อพยพหนีไฟ ตรวจสุขภาพ ความปลอดภัย ปัจจัยเสี่ยง',
+        html: `
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+            <li><strong>คณะกรรมการความปลอดภัยฯ (คปอ.):</strong> บังคับเมื่อมีลูกจ้าง <strong>50 คนขึ้นไป</strong> ต้องจัดประชุมอย่างน้อย <strong>เดือนละ 1 ครั้ง</strong></li>
+            <li><strong>เจ้าหน้าที่ความปลอดภัยในการทำงาน (จป.):</strong> แต่งตั้ง จป.หัวหน้างาน / จป.บริหาร / จป.เทคนิค / จป.วิชาชีพ ตามประเภทกิจการและจำนวนลูกจ้างที่กฎกระทรวงกำหนด</li>
+            <li><strong>ดับเพลิงและอพยพหนีไฟ:</strong> จัดฝึกซ้อมดับเพลิงและอพยพหนีไฟอย่างน้อย <strong>ปีละ 1 ครั้ง</strong> และฝึกอบรมดับเพลิงขั้นต้นไม่น้อยกว่า 40% ของแต่ละหน่วยงาน</li>
+            <li><strong>ตรวจสุขภาพตามปัจจัยเสี่ยง:</strong> จัดตรวจสุขภาพพนักงานที่ทำงานสัมผัสปัจจัยเสี่ยง (เสียงดัง, สารเคมี, ความร้อน ฯลฯ) และส่งผลให้หน่วยงานที่เกี่ยวข้อง</li>
+          </ul>
+        `
+      },
+      {
+        id: 'law6',
+        cat: '6. คณะกรรมการสวัสดิการ คสพ.',
+        title: '6. คณะกรรมการสวัสดิการในสถานประกอบกิจการ (คสพ.)',
+        badge: '50+ คน • ประชุมทุก 3 เดือน',
+        keywords: 'คสพ คณะกรรมการสวัสดิการในสถานประกอบกิจการ วาระ 2 ปี 50 คน',
+        html: `
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+            <li><strong>เกณฑ์บังคับ:</strong> สถานประกอบกิจการที่มีลูกจ้างตั้งแต่ <strong>50 คนขึ้นไป</strong> ต้องจัดให้มีคณะกรรมการสวัสดิการในสถานประกอบกิจการ (คสพ.)</li>
+            <li><strong>องค์ประกอบและวาระ:</strong> ประกอบด้วยผู้แทนฝ่ายลูกจ้างอย่างน้อย <strong>5 คน</strong> (มาจากการเลือกตั้งของลูกจ้าง) มีวาระการดำรงตำแหน่งคราวละ <strong>2 ปี</strong></li>
+            <li><strong>รอบการประชุม:</strong> นายจ้างต้องจัดให้มีการประชุมหารือร่วมกับ คสพ. อย่างน้อย <strong>3 เดือนต่อ 1 ครั้ง</strong> (หรือเมื่อกรรมการเกินกึ่งหนึ่งร้องขอ) เพื่อพิจารณาจัดสวัสดิการและดูแลความเป็นอยู่ของลูกจ้าง</li>
+          </ul>
+        `
+      },
+      {
+        id: 'law7',
+        cat: '7. คนพิการและแรงงานต่างด้าว',
+        title: '7. การจ้างงานคนพิการ (100:1) และกฎหมายแรงงานต่างด้าว',
+        badge: '100:1 • ตม.30 • แจ้ง 15 วัน',
+        keywords: 'คนพิการ ม.33 ม.34 ม.35 พัฒนาฝีมือแรงงาน 50% แรงงานต่างด้าว Work Permit ตม.30 90 วัน',
+        html: `
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+            <li><strong>จ้างงานคนพิการ (100:1):</strong> องค์กรที่มีลูกจ้าง 100 คนขึ้นไป (เศษเกิน 50 ปัดเป็น 1) เลือกปฏิบัติได้ 3 ทาง: <strong>ม.33</strong> รับเข้าทำงาน, <strong>ม.34</strong> ส่งเงินเข้ากองทุนฯ, หรือ <strong>ม.35</strong> ให้สัมปทาน/ฝึกอาชีพ</li>
+            <li><strong>พ.ร.บ. พัฒนาฝีมือแรงงาน:</strong> องค์กร 100 คนขึ้นไป ต้องจัดฝึกอบรมไม่น้อยกว่า <strong>50%</strong> ของลูกจ้างทั้งหมดต่อปี และยื่นรับรองภายใน <strong>31 มี.ค.</strong></li>
+            <li><strong>แรงงานต่างด้าว (แจ้งเข้า-ออก 15 วัน):</strong> นายจ้างต้องแจ้งรับเข้าหรือออกจากงานต่อกรมการจัดหางานภายใน <strong>15 วัน</strong></li>
+            <li><strong>แจ้งที่พักอาศัย (ตม.30) & รายงานตัว 90 วัน:</strong> เจ้าบ้าน/นายจ้างที่รับคนต่างด้าวเข้าพักต้องแจ้ง ตม.30 ภายใน <strong>24 ชั่วโมง</strong> และติดตามให้รายงานตัวทุก 90 วัน</li>
+          </ul>
+        `
+      },
+      {
+        id: 'law8',
+        cat: '8. วินัยแรงงานและ PDPA',
+        title: '8. ข้อบังคับการทำงาน วินัยแรงงาน (ม.119) และ PDPA',
+        badge: 'ข้อบังคับ • ม.119 • PDPA',
+        keywords: 'ข้อบังคับเกี่ยวกับการทำงาน วินัย หนังสือตักเตือน ม.119 PDPA Privacy Notice Consent',
+        html: `
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+            <li><strong>ข้อบังคับเกี่ยวกับการทำงาน:</strong> บังคับเมื่อมีลูกจ้าง <strong>10 คนขึ้นไป</strong> ต้องจัดทำเป็นภาษาไทยและประกาศให้ทราบภายใน 15 วัน</li>
+            <li><strong>หนังสือตักเตือน & มาตรา 119:</strong> หนังสือตักเตือนมีผลบังคับไม่เกิน 1 ปีนับแต่วันทำผิด หากทำผิดซ้ำคำเตือนสามารถเลิกจ้างโดยไม่จ่ายค่าชดเชยได้ ส่วนความผิดร้ายแรงตาม <strong>มาตรา 119</strong> (ทุจริต, ละทิ้งหน้าที่ 3 วันทำงานติดต่อกันโดยไม่มีเหตุอันสมควร ฯลฯ) เลิกจ้างได้ทันทีโดยไม่ต้องเตือนและไม่ต้องจ่ายค่าชดเชย</li>
+            <li><strong>PDPA สำหรับงาน HR:</strong> จัดทำ <em>Privacy Notice</em> แจ้งผู้สมัครและพนักงาน การทำสัญญาจ้าง/จ่ายเงินเดือน/ยื่นภาษี ใช้ฐานสัญญาและกฎหมายได้โดยไม่ต้องขอ Consent แต่ข้อมูลอ่อนไหว (ผลตรวจสุขภาพ, ประวัติอาชญากรรม) ต้องขอ <em>Explicit Consent</em></li>
+          </ul>
+        `
+      }
+    ];
+
+    // ==================== STATE MANAGEMENT ====================
+    let state = loadState();
+    let currentTab = 'tasks';
+    let customFilter = 'all';
+    let selectedMonthFilter = 'all';
+    let selectedGuideCat = 'ทั้งหมด';
+    let selectedHeadcount = '100-199';
+    let selectedLawCat = 'ทั้งหมด';
+    let expandedLaws = { law1: true };
+    let latestAiResult = null;
+
+    // Modal edit trackers
+    let editMonthlyId = null;
+    let editCustomId = null;
+    let editAnnualRef = null; // { monthIdx, id }
+    let editGuideId = null;
+
+    function getDefaultState() {
+      return {
+        monthly: JSON.parse(JSON.stringify(DEFAULT_MONTHLY)),
+        customTasks: JSON.parse(JSON.stringify(DEFAULT_CUSTOM_TASKS)),
+        annualYear: '2569',
+        annualByYear: {
+          '2569': createDefaultAnnualTasks(),
+          '2570': createDefaultAnnualTasks(),
+          '2571': createDefaultAnnualTasks()
+        },
+        guides: JSON.parse(JSON.stringify(DEFAULT_GUIDES)),
+        lawNotes: {},
+        savedAiAnswers: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          annualByYear: { ...def.annualByYear, ...(parsed.annualByYear || {}) },
+          savedAiAnswers: Array.isArray(parsed.savedAiAnswers) ? parsed.savedAiAnswers : []
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState(toastMsg = '') {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateKPIs();
+        if (toastMsg) showToast(toastMsg);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // ==================== HELPERS ====================
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('bg-[#0D9488]', 'text-white', 'shadow-xs');
+        b.classList.add('text-slate-600', 'hover:bg-[#ECFDF5]', 'hover:text-teal-800');
+      });
+      const active = document.getElementById(`tab-btn-${tab}`);
+      active.classList.remove('text-slate-600', 'hover:bg-[#ECFDF5]', 'hover:text-teal-800');
+      active.classList.add('bg-[#0D9488]', 'text-white', 'shadow-xs');
+    }
+
+    // ==================== KPI DONUT RINGS ====================
+    function setRing(id, pct) {
+      const c = 2 * Math.PI * 26;
+      const offset = c - (pct / 100) * c;
+      const el = document.getElementById(id);
+      el.style.strokeDasharray = `${c}`;
+      el.style.strokeDashoffset = `${offset}`;
+    }
+
+    function updateKPIs() {
+      // 1. Monthly
+      const mTotal = state.monthly.length;
+      const mDone = state.monthly.filter(x => x.done).length;
+      const mPct = mTotal ? Math.round((mDone / mTotal) * 100) : 0;
+      document.getElementById('pctMonthly').textContent = `${mPct}%`;
+      document.getElementById('countMonthlyDone').textContent = mDone;
+      document.getElementById('countMonthlyTotal').textContent = mTotal;
+      setRing('ringMonthly', mPct);
+
+      // 2. Annual
+      const yr = state.annualYear || '2569';
+      document.getElementById('kpiYearLabel').textContent = yr;
+      const yrData = state.annualByYear[yr] || createDefaultAnnualTasks();
+      let aTotal = 0, aDone = 0;
+      for (let m = 0; m < 12; m++) {
+        const list = yrData[m] || [];
+        aTotal += list.length;
+        aDone += list.filter(x => x.status === 'done').length;
+      }
+      const aPct = aTotal ? Math.round((aDone / aTotal) * 100) : 0;
+      document.getElementById('pctAnnual').textContent = `${aPct}%`;
+      document.getElementById('countAnnualDone').textContent = aDone;
+      document.getElementById('countAnnualTotal').textContent = aTotal;
+      setRing('ringAnnual', aPct);
+
+      // 3. Custom Tasks
+      const cTotal = state.customTasks.length;
+      const cDone = state.customTasks.filter(x => x.done).length;
+      const cPct = cTotal ? Math.round((cDone / cTotal) * 100) : 0;
+      document.getElementById('pctCustom').textContent = `${cPct}%`;
+      document.getElementById('countCustomDone').textContent = cDone;
+      document.getElementById('countCustomTotal').textContent = cTotal;
+      document.getElementById('countCustomPending').textContent = cTotal - cDone;
+      setRing('ringCustom', cPct);
+    }
+
+    // ==================== SECTION 1A: MONTHLY ROUTINE ====================
+    function renderMonthly() {
+      const container = document.getElementById('monthlyList');
+      if (state.monthly.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">ยังไม่มีรายการงานประจำเดือน กด "+ เพิ่มงานประจำเดือน" เพื่อเริ่มต้น</div>`;
+        return;
+      }
+      container.innerHTML = state.monthly.map(item => `
+        <div class="flex items-start gap-3 p-3 rounded-xl border transition ${item.done ? 'bg-[#ECFDF5]/60 border-[#D1FAE5]' : 'bg-white border-slate-100 hover:border-[#D1FAE5]'}">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleMonthly('${item.id}')" class="mt-0.5 w-4 h-4 rounded text-[#0D9488] focus:ring-emerald-500 border-slate-300 cursor-pointer shrink-0">
+          <div class="min-w-0 flex-1">
+            <p class="text-sm leading-snug ${item.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${escapeHtml(item.title)}</p>
+            <div class="flex flex-wrap items-center gap-2 mt-1">
+              ${item.due ? `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#F0FDF9] text-teal-700 border border-[#D1FAE5]">${escapeHtml(item.due)}</span>` : ''}
+              ${item.link ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-medium text-[#0D9488] hover:underline">🔗 เปิดลิงก์</a>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="openMonthlyModal('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-[#0D9488] hover:bg-[#ECFDF5] transition" title="แก้ไข">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            </button>
+            <button onclick="deleteMonthly('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition" title="ลบ">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleMonthly(id) {
+      const item = state.monthly.find(x => x.id === id);
+      if (item) { item.done = !item.done; saveState(); renderMonthly(); }
+    }
+
+    function openMonthlyModal(id = null) {
+      editMonthlyId = id;
+      if (id) {
+        const item = state.monthly.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById('monthlyModalTitle').textContent = 'แก้ไขงานประจำเดือน';
+        document.getElementById('mTitleInput').value = item.title;
+        document.getElementById('mDueInput').value = item.due || '';
+        document.getElementById('mLinkInput').value = item.link || '';
+      } else {
+        document.getElementById('monthlyModalTitle').textContent = 'เพิ่มงานประจำเดือน';
+        document.getElementById('mTitleInput').value = '';
+        document.getElementById('mDueInput').value = '';
+        document.getElementById('mLinkInput').value = '';
+      }
+      document.getElementById('monthlyModal').classList.remove('hidden');
+    }
+
+    function saveMonthlyModal() {
+      const title = document.getElementById('mTitleInput').value.trim();
+      if (!title) return;
+      const due = document.getElementById('mDueInput').value.trim();
+      const link = document.getElementById('mLinkInput').value.trim();
+      if (editMonthlyId) {
+        const item = state.monthly.find(x => x.id === editMonthlyId);
+        if (item) { item.title = title; item.due = due; item.link = link; }
+      } else {
+        state.monthly.push({ id: `mr-${Date.now()}`, title, due, link, done: false });
+      }
+      closeModal('monthlyModal');
+      saveState('บันทึกงานประจำเดือนแล้ว');
+      renderMonthly();
+    }
+
+    function deleteMonthly(id) {
+      state.monthly = state.monthly.filter(x => x.id !== id);
+      saveState('ลบรายการแล้ว');
+      renderMonthly();
+    }
+
+    function openResetMonthlyModal() {
+      document.getElementById('resetMonthlyModal').classList.remove('hidden');
+    }
+
+    function confirmResetMonthly() {
+      state.monthly.forEach(x => x.done = false);
+      closeModal('resetMonthlyModal');
+      saveState('รีเซ็ตเช็กลิสต์เริ่มเดือนใหม่แล้ว');
+      renderMonthly();
+    }
+
+    // ==================== SECTION 1B: CUSTOM TO-DO ====================
+    function setCustomFilter(f) {
+      customFilter = f;
+      document.querySelectorAll('.cf-btn').forEach(btn => {
+        const active = btn.dataset.cf === f;
+        btn.className = `cf-btn px-3 py-1 rounded-lg text-xs font-medium transition ${active ? 'bg-[#0D9488] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+      });
+      renderCustomTasks();
+    }
+
+    function renderCustomTasks() {
+      const container = document.getElementById('customTaskList');
+      const filtered = state.customTasks.filter(t => {
+        if (customFilter === 'pending') return !t.done;
+        if (customFilter === 'done') return t.done;
+        return true;
+      });
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">ไม่มีรายการงานในหมวดนี้</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map(t => `
+        <div class="flex items-start gap-3 p-3 rounded-xl border transition ${t.done ? 'bg-[#ECFDF5]/60 border-[#D1FAE5]' : 'bg-white border-slate-100 hover:border-[#D1FAE5]'}">
+          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleCustomTask('${t.id}')" class="mt-0.5 w-4 h-4 rounded text-[#0D9488] focus:ring-emerald-500 border-slate-300 cursor-pointer shrink-0">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${t.priority === 'urgent' ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200">ด่วนมาก</span>` : ''}
+              <p class="text-sm leading-snug ${t.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${escapeHtml(t.title)}</p>
+            </div>
+            ${t.note ? `<p class="text-xs text-slate-500 mt-1">${escapeHtml(t.note)}</p>` : ''}
+            <div class="flex flex-wrap items-center gap-2 mt-1.5">
+              <span class="px-2 py-0.5 rounded-md text-[11px] bg-slate-100 text-slate-600">${escapeHtml(t.cat)}</span>
+              ${t.due ? `<span class="text-[11px] text-slate-500">📅 ${escapeHtml(t.due)}</span>` : ''}
+              ${t.link ? `<a href="${escapeHtml(t.link)}" target="_blank" rel="noopener" class="text-[11px] font-medium text-[#0D9488] hover:underline">🔗 เปิดไฟล์งาน</a>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="openCustomTaskModal('${t.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-[#0D9488] hover:bg-[#ECFDF5] transition" title="แก้ไข">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            </button>
+            <button onclick="deleteCustomTask('${t.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition" title="ลบ">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCustomTask(id) {
+      const t = state.customTasks.find(x => x.id === id);
+      if (t) { t.done = !t.done; saveState(); renderCustomTasks(); }
+    }
+
+    function openCustomTaskModal(id = null) {
+      editCustomId = id;
+      if (id) {
+        const t = state.customTasks.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('customModalTitle').textContent = 'แก้ไขงานติดตาม';
+        document.getElementById('cTitleInput').value = t.title;
+        document.getElementById('cCatInput').value = t.cat;
+        document.getElementById('cPriorityInput').value = t.priority;
+        document.getElementById('cDueInput').value = t.due || '';
+        document.getElementById('cLinkInput').value = t.link || '';
+        document.getElementById('cNoteInput').value = t.note || '';
+      } else {
+        document.getElementById('customModalTitle').textContent = 'เพิ่มงานติดตามใหม่';
+        document.getElementById('cTitleInput').value = '';
+        document.getElementById('cCatInput').value = 'ทั่วไป';
+        document.getElementById('cPriorityInput').value = 'normal';
+        document.getElementById('cDueInput').value = '';
+        document.getElementById('cLinkInput').value = '';
+        document.getElementById('cNoteInput').value = '';
+      }
+      document.getElementById('customTaskModal').classList.remove('hidden');
+    }
+
+    function saveCustomTaskModal() {
+      const title = document.getElementById('cTitleInput').value.trim();
+      if (!title) return;
+      const payload = {
+        id: editCustomId || `ct-${Date.now()}`,
+        title,
+        cat: document.getElementById('cCatInput').value,
+        priority: document.getElementById('cPriorityInput').value,
+        due: document.getElementById('cDueInput').value,
+        link: document.getElementById('cLinkInput').value.trim(),
+        note: document.getElementById('cNoteInput').value.trim(),
+        done: false
+      };
+      if (editCustomId) {
+        const idx = state.customTasks.findIndex(x => x.id === editCustomId);
+        if (idx !== -1) { payload.done = state.customTasks[idx].done; state.customTasks[idx] = payload; }
+      } else {
+        state.customTasks.unshift(payload);
+      }
+      closeModal('customTaskModal');
+      saveState('บันทึกงานติดตามแล้ว');
+      renderCustomTasks();
+    }
+
+    function deleteCustomTask(id) {
+      state.customTasks = state.customTasks.filter(x => x.id !== id);
+      saveState('ลบรายการแล้ว');
+      renderCustomTasks();
+    }
+
+    // ==================== SECTION 1C: ANNUAL HR CYCLE ====================
+    const ANNUAL_STATUS = {
+      pending: { label: 'รอดำเนินการ', cls: 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200' },
+      inprogress: { label: 'กำลังทำ', cls: 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100' },
+      done: { label: 'เสร็จแล้ว', cls: 'bg-[#ECFDF5] text-[#0D9488] border-[#D1FAE5] hover:bg-emerald-100' }
+    };
+    const ANNUAL_STATUS_ORDER = ['pending', 'inprogress', 'done'];
+
+    function renderMonthFilterPills() {
+      const container = document.getElementById('monthFilterPills');
+      let html = `<button onclick="setMonthFilter('all')" class="px-3 py-1 rounded-lg text-xs font-medium shrink-0 transition ${selectedMonthFilter === 'all' ? 'bg-[#0D9488] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">ทุกเดือน</button>`;
+      MONTHS_SHORT.forEach((m, idx) => {
+        const active = selectedMonthFilter === String(idx);
+        html += `<button onclick="setMonthFilter('${idx}')" class="px-2.5 py-1 rounded-lg text-xs font-medium shrink-0 transition ${active ? 'bg-[#0D9488] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${m}</button>`;
+      });
+      container.innerHTML = html;
+    }
+
+    function setMonthFilter(val) {
+      selectedMonthFilter = val;
+      renderMonthFilterPills();
+      renderAnnualCycle();
+    }
+
+    function changeAnnualYear(yr) {
+      state.annualYear = yr;
+      if (!state.annualByYear[yr]) state.annualByYear[yr] = createDefaultAnnualTasks();
+      saveState();
+      renderAnnualCycle();
+    }
+
+    function cycleAnnualStatus(monthIdx, id) {
+      const yr = state.annualYear || '2569';
+      const item = (state.annualByYear[yr][monthIdx] || []).find(x => x.id === id);
+      if (!item) return;
+      item.status = ANNUAL_STATUS_ORDER[(ANNUAL_STATUS_ORDER.indexOf(item.status) + 1) % ANNUAL_STATUS_ORDER.length];
+      saveState();
+      renderAnnualCycle();
+    }
+
+    function openAnnualModal(monthIdx = 0, id = null) {
+      const sel = document.getElementById('aMonthInput');
+      sel.innerHTML = MONTHS_TH.map((m, i) => `<option value="${i}">${i + 1}. ${m}</option>`).join('');
+
+      if (id !== null) {
+        editAnnualRef = { monthIdx, id };
+        const yr = state.annualYear || '2569';
+        const item = (state.annualByYear[yr][monthIdx] || []).find(x => x.id === id);
+        if (!item) return;
+        document.getElementById('annualModalTitle').textContent = 'แก้ไขรอบงานประจำปี';
+        sel.value = String(monthIdx);
+        document.getElementById('aCatInput').value = item.cat;
+        document.getElementById('aTitleInput').value = item.title;
+        document.getElementById('aLinkInput').value = item.link || '';
+        document.getElementById('aNoteInput').value = item.note || '';
+      } else {
+        editAnnualRef = null;
+        document.getElementById('annualModalTitle').textContent = 'เพิ่มรอบงานประจำปี';
+        sel.value = String(monthIdx);
+        document.getElementById('aCatInput').value = 'งาน HR ประจำปี';
+        document.getElementById('aTitleInput').value = '';
+        document.getElementById('aLinkInput').value = '';
+        document.getElementById('aNoteInput').value = '';
+      }
+      document.getElementById('annualModal').classList.remove('hidden');
+    }
+
+    function saveAnnualModal() {
+      const title = document.getElementById('aTitleInput').value.trim();
+      if (!title) return;
+      const newMonth = parseInt(document.getElementById('aMonthInput').value, 10);
+      const yr = state.annualYear || '2569';
+      if (!state.annualByYear[yr][newMonth]) state.annualByYear[yr][newMonth] = [];
+
+      const payload = {
+        id: editAnnualRef ? editAnnualRef.id : `an-${Date.now()}`,
+        title,
+        cat: document.getElementById('aCatInput').value,
+        status: 'pending',
+        link: document.getElementById('aLinkInput').value.trim(),
+        note: document.getElementById('aNoteInput').value.trim()
+      };
+
+      if (editAnnualRef) {
+        const oldMonth = editAnnualRef.monthIdx;
+        const oldList = state.annualByYear[yr][oldMonth] || [];
+        const oldItem = oldList.find(x => x.id === editAnnualRef.id);
+        if (oldItem) payload.status = oldItem.status;
+        state.annualByYear[yr][oldMonth] = oldList.filter(x => x.id !== editAnnualRef.id);
+        state.annualByYear[yr][newMonth].push(payload);
+      } else {
+        state.annualByYear[yr][newMonth].push(payload);
+      }
+      closeModal('annualModal');
+      saveState('บันทึกรอบงานประจำปีแล้ว');
+      renderAnnualCycle();
+    }
+
+    function deleteAnnualItem(monthIdx, id) {
+      const yr = state.annualYear || '2569';
+      state.annualByYear[yr][monthIdx] = (state.annualByYear[yr][monthIdx] || []).filter(x => x.id !== id);
+      saveState('ลบรายการรอบงานประจำปีแล้ว');
+      renderAnnualCycle();
+    }
+
+    function renderAnnualCycle() {
+      const yr = state.annualYear || '2569';
+      const selectEl = document.getElementById('annualYearSelect');
+      if (selectEl) selectEl.value = yr;
+      const yrData = state.annualByYear[yr] || createDefaultAnnualTasks();
+      const statusFilter = document.getElementById('annualStatusFilter')?.value || 'all';
+      const container = document.getElementById('annualCycleGrid');
+
+      const monthsToShow = selectedMonthFilter === 'all'
+        ? Array.from({ length: 12 }, (_, i) => i)
+        : [parseInt(selectedMonthFilter, 10)];
+
+      const catBadge = {
+        'กฎหมายบังคับ': 'bg-rose-50 text-rose-700 border-rose-200',
+        'งาน HR ประจำปี': 'bg-[#ECFDF5] text-teal-800 border-[#D1FAE5]',
+        'ความปลอดภัย': 'bg-amber-50 text-amber-700 border-amber-200'
+      };
+
+      container.innerHTML = monthsToShow.map(mIdx => {
+        const allItems = yrData[mIdx] || [];
+        const filteredItems = statusFilter === 'all'
+          ? allItems
+          : allItems.filter(x => x.status === statusFilter);
+        const doneCount = allItems.filter(x => x.status === 'done').length;
+
+        return `
+          <div class="rounded-2xl border border-[#D1FAE5] bg-[#F0FDF9]/40 flex flex-col overflow-hidden">
+            <div class="px-4 py-3 bg-white border-b border-[#D1FAE5] flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-[#ECFDF5] text-[#0D9488] text-xs font-bold flex items-center justify-center border border-[#D1FAE5]">${mIdx + 1}</span>
+                <h3 class="text-sm font-bold text-slate-900">${MONTHS_TH[mIdx]}</h3>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-medium text-slate-500">${doneCount}/${allItems.length}</span>
+                <button onclick="openAnnualModal(${mIdx})" class="w-6 h-6 rounded-lg bg-[#ECFDF5] text-[#0D9488] hover:bg-[#0D9488] hover:text-white text-sm font-bold flex items-center justify-center transition" title="เพิ่มงานในเดือน${MONTHS_TH[mIdx]}">+</button>
+              </div>
+            </div>
+            <div class="p-3 space-y-2 flex-1">
+              ${filteredItems.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-4">ไม่มีรายการในเดือนนี้</p>`
+                : filteredItems.map(item => {
+                    const st = ANNUAL_STATUS[item.status] || ANNUAL_STATUS.pending;
+                    const cCls = catBadge[item.cat] || 'bg-slate-100 text-slate-600 border-slate-200';
+                    return `
+                      <div class="bg-white rounded-xl p-3 border border-slate-100 hover:border-[#D1FAE5] shadow-2xs space-y-2 transition">
+                        <div class="flex items-start justify-between gap-2">
+                          <p class="text-xs sm:text-sm font-medium leading-snug ${item.status === 'done' ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(item.title)}</p>
+                          <div class="flex items-center gap-0.5 shrink-0">
+                            <button onclick="openAnnualModal(${mIdx}, '${item.id}')" class="p-1 rounded-md text-slate-400 hover:text-[#0D9488] hover:bg-[#ECFDF5]" title="แก้ไข">
+                              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                            </button>
+                            <button onclick="deleteAnnualItem(${mIdx}, '${item.id}')" class="p-1 rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-50" title="ลบ">
+                              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                          </div>
+                        </div>
+                        ${item.note ? `<p class="text-[11px] text-slate-500">${escapeHtml(item.note)}</p>` : ''}
+                        <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-medium border ${cCls}">${escapeHtml(item.cat)}</span>
+                            ${item.link ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener" class="text-[11px] font-medium text-[#0D9488] hover:underline">🔗 ลิงก์</a>` : ''}
+                          </div>
+                          <button onclick="cycleAnnualStatus(${mIdx}, '${item.id}')" class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${st.cls}" title="คลิกเพื่อเปลี่ยนสถานะ">${st.label}</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== TAB 2: GUIDES & GOVERNMENT PORTALS ====================
+    function renderGovPortals() {
+      const container = document.getElementById('govPortalsGrid');
+      container.innerHTML = GOV_PORTALS.map(p => `
+        <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener" class="group flex items-start justify-between gap-2.5 p-3.5 rounded-xl bg-[#F0FDF9]/70 hover:bg-[#ECFDF5] border border-[#D1FAE5] hover:border-[#10B981] transition">
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-teal-950 group-hover:text-[#0D9488] transition leading-snug">${escapeHtml(p.name)}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${escapeHtml(p.sub)}</p>
+          </div>
+          <svg class="w-4 h-4 text-[#0D9488] shrink-0 mt-0.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+      `).join('');
+    }
+
+    function renderGuideCatPills() {
+      const container = document.getElementById('guideCatPills');
+      container.innerHTML = GUIDE_CATEGORIES.map(c => `
+        <button onclick="setGuideCat('${escapeHtml(c)}')" class="px-3 py-1 rounded-lg text-xs font-medium shrink-0 transition ${selectedGuideCat === c ? 'bg-[#0D9488] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${escapeHtml(c)}</button>
+      `).join('');
+    }
+
+    function setGuideCat(c) {
+      selectedGuideCat = c;
+      renderGuideCatPills();
+      renderGuides();
+    }
+
+    function renderGuides() {
+      const q = (document.getElementById('guideSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = state.guides.filter(g => {
+        if (selectedGuideCat !== 'ทั้งหมด' && g.cat !== selectedGuideCat) return false;
+        if (q && !`${g.title} ${g.cat} ${g.desc}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const container = document.getElementById('guidesGrid');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-10 border border-[#D1FAE5] text-center text-sm text-slate-400">ไม่พบคู่มือหรือลิงก์ที่ค้นหา</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map(g => `
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#D1FAE5] shadow-xs hover:shadow-sm transition flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#ECFDF5] text-[#0D9488] border border-[#D1FAE5]">${escapeHtml(g.cat)}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openGuideModal('${g.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-[#0D9488] hover:bg-[#ECFDF5] transition" title="แก้ไข">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+                <button onclick="deleteGuide('${g.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition" title="ลบ">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(g.title)}</h3>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${escapeHtml(g.desc || 'ยังไม่ได้ใส่รายละเอียดเพิ่มเติม')}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100">
+            ${g.url
+              ? `<a href="${escapeHtml(g.url)}" target="_blank" rel="noopener" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-[#0D9488] hover:bg-teal-700 transition"><span>เปิดไฟล์งาน / เอกสาร</span><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></a>`
+              : `<button onclick="openGuideModal('${g.id}')" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#0D9488] bg-[#ECFDF5] hover:bg-emerald-100 border border-[#D1FAE5] transition">+ แปะลิงก์ Google Sheets / Drive ของคุณ</button>`
+            }
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openGuideModal(id = null) {
+      editGuideId = id;
+      if (id) {
+        const g = state.guides.find(x => x.id === id);
+        if (!g) return;
+        document.getElementById('guideModalTitle').textContent = 'แก้ไขคู่มือ / ลิงก์งาน';
+        document.getElementById('gTitleInput').value = g.title;
+        document.getElementById('gCatInput').value = g.cat;
+        document.getElementById('gUrlInput').value = g.url || '';
+        document.getElementById('gDescInput').value = g.desc || '';
+      } else {
+        document.getElementById('guideModalTitle').textContent = 'เพิ่มคู่มือ / ลิงก์ใหม่';
+        document.getElementById('gTitleInput').value = '';
+        document.getElementById('gCatInput').value = 'เวลาทำงาน & OT';
+        document.getElementById('gUrlInput').value = '';
+        document.getElementById('gDescInput').value = '';
+      }
+      document.getElementById('guideModal').classList.remove('hidden');
+    }
+
+    function saveGuideModal() {
+      const title = document.getElementById('gTitleInput').value.trim();
+      if (!title) return;
+      const payload = {
+        id: editGuideId || `g-${Date.now()}`,
+        title,
+        cat: document.getElementById('gCatInput').value,
+        url: document.getElementById('gUrlInput').value.trim(),
+        desc: document.getElementById('gDescInput').value.trim()
+      };
+      if (editGuideId) {
+        const idx = state.guides.findIndex(x => x.id === editGuideId);
+        if (idx !== -1) state.guides[idx] = payload;
+      } else {
+        state.guides.unshift(payload);
+      }
+      closeModal('guideModal');
+      saveState('บันทึกคู่มือ / ลิงก์งานแล้ว');
+      renderGuides();
+    }
+
+    function deleteGuide(id) {
+      state.guides = state.guides.filter(x => x.id !== id);
+      saveState('ลบคู่มือแล้ว');
+      renderGuides();
+    }
+
+    // ==================== TAB 3: THAI LABOR LAWS & AI Q&A ====================
+    function getSavedApiKey() {
+      try {
+        return (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function updateApiKeyStatus() {
+      const hasKey = !!getSavedApiKey();
+      const dot = document.getElementById('apiKeyStatusDot');
+      const bannerLabel = document.getElementById('aiBannerKeyLabel');
+      if (dot) {
+        dot.className = hasKey ? 'w-2 h-2 rounded-full bg-[#10B981]' : 'w-2 h-2 rounded-full bg-slate-300';
+      }
+      if (bannerLabel) {
+        bannerLabel.textContent = hasKey ? 'AI Key พร้อมใช้งาน' : 'ตั้งค่า AI Key';
+      }
+    }
+
+    function openApiKeyModal() {
+      const input = document.getElementById('apiKeyInput');
+      input.type = 'password';
+      input.value = getSavedApiKey();
+      document.getElementById('toggleKeyVisBtn').textContent = 'แสดง';
+      document.getElementById('apiKeyModal').classList.remove('hidden');
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('apiKeyInput');
+      const btn = document.getElementById('toggleKeyVisBtn');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'ซ่อน';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'แสดง';
+      }
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      try {
+        if (val) {
+          localStorage.setItem(API_KEY_STORAGE, val);
+          showToast('บันทึก Gemini API Key ในเครื่องนี้เรียบร้อย');
+        } else {
+          localStorage.removeItem(API_KEY_STORAGE);
+          showToast('ล้างค่า API Key แล้ว');
+        }
+      } catch (e) {
+        showToast('ไม่สามารถบันทึกข้อมูลในเบราว์เซอร์ได้');
+      }
+      updateApiKeyStatus();
+      closeModal('apiKeyModal');
+    }
+
+    function clearApiKey() {
+      try {
+        localStorage.removeItem(API_KEY_STORAGE);
+      } catch (e) {}
+      document.getElementById('apiKeyInput').value = '';
+      updateApiKeyStatus();
+      closeModal('apiKeyModal');
+      showToast('ล้าง Gemini API Key เรียบร้อย');
+    }
+
+    function useQuickPrompt(qText) {
+      document.getElementById('aiLawQuery').value = qText;
+      askLaborLawAI();
+    }
+
+    async function fetchGeminiWithRetry(payload, maxRetries = 3) {
+      const apiKey = getSavedApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function askLaborLawAI() {
+      const query = document.getElementById('aiLawQuery').value.trim();
+      if (!query) {
+        showToast('กรุณาพิมพ์คำถามเกี่ยวกับกฎหมายแรงงานก่อนครับ');
+        return;
+      }
+      const scope = document.getElementById('aiLawScope').value;
+      const askBtn = document.getElementById('aiAskBtn');
+      const loadingBox = document.getElementById('aiLoadingBox');
+      const answerBox = document.getElementById('aiAnswerBox');
+
+      askBtn.disabled = true;
+      askBtn.classList.add('opacity-60', 'cursor-not-allowed');
+      loadingBox.classList.remove('hidden');
+      answerBox.classList.add('hidden');
+
+      const systemInstruction = `คุณคือผู้เชี่ยวชาญด้านกฎหมายแรงงานไทยและที่ปรึกษาฝ่ายทรัพยากรบุคคล (HR Legal Advisor) ตอบคำถามเป็นภาษาไทยที่ชัดเจน แม่นยำ เข้าใจง่าย และนำไปใช้ปฏิบัติงานได้จริง
+ข้อมูลกฎหมายสำคัญที่ต้องยึดถือ:
+- พ.ร.บ. คุ้มครองแรงงาน (ฉบับที่ 9) พ.ศ. 2568: สิทธิลาคลอดบุตรไม่เกิน 120 วัน (นายจ้างจ่ายค่าจ้างไม่เกิน 60 วัน), ลาต่อเนื่องเลี้ยงดูบุตรป่วย/พิการได้ไม่เกิน 15 วัน (จ่ายค่าจ้าง 50%), ลาช่วยเหลือคู่สมรสจดทะเบียนคลอดบุตรได้ไม่เกิน 15 วันภายใน 90 วัน (จ่ายค่าจ้าง 100%)
+- อัตราค่าล่วงเวลา (OT) 1.5x, ทำงานวันหยุด 1x (รายเดือน) / 2x (รายวัน), OT วันหยุด 3x, พัก 20 นาทีก่อนทำ OT เกิน 2 ชม., ค่าชดเชย 6 อัตรา (30, 90, 180, 240, 300, 400 วัน), มาตรา 119 เลิกจ้างโดยไม่จ่ายค่าชดเชย
+- ประกันสังคม (สปส.1-03 ภายใน 30 วัน, สปส.6-09 และ สปส.1-10 ภายในวันที่ 15), คปอ. และ คสพ. (50 คนขึ้นไป), จ้างงานคนพิการ 100:1 (ม.33/34/35), พัฒนาฝีมือแรงงาน 50% (100 คนขึ้นไป), แรงงานต่างด้าว (แจ้งเข้า-ออก 15 วัน, ตม.30 ภายใน 24 ชม., รายงานตัว 90 วัน), และ PDPA งาน HR
+ให้ตอบกลับเป็น JSON ตามโครงสร้างที่กำหนดเท่านั้น`;
+
+      const userPrompt = `ขอบเขตกฎหมายที่สนใจ: ${scope}\nคำถามจาก HR: ${query}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              summary: { type: "STRING", description: "สรุปคำตอบสั้นๆ ตรงประเด็น 2-4 บรรทัด" },
+              lawsAndArticles: {
+                type: "ARRAY",
+                items: { type: "STRING" },
+                description: "ชื่อพระราชบัญญัติ กฎกระทรวง และมาตราที่เกี่ยวข้อง"
+              },
+              keyRules: {
+                type: "ARRAY",
+                items: { type: "STRING" },
+                description: "หลักเกณฑ์ อัตรา ตัวเลข หรือเงื่อนไขสำคัญตามกฎหมาย"
+              },
+              hrActionTips: {
+                type: "ARRAY",
+                items: { type: "STRING" },
+                description: "ข้อแนะนำเชิงปฏิบัติ เอกสารที่ควรจัดทำ หรือข้อควรระวังสำหรับ HR"
+              }
+            },
+            required: ["summary", "lawsAndArticles", "keyRules", "hrActionTips"]
+          }
+        }
+      };
+
+      try {
+        const result = await fetchGeminiWithRetry(payload);
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Empty response');
+        const parsed = JSON.parse(rawText);
+
+        latestAiResult = {
+          id: `ai-${Date.now()}`,
+          question: query,
+          scope,
+          date: new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }),
+          data: parsed
+        };
+
+        renderAiAnswer(latestAiResult);
+      } catch (err) {
+        if (!getSavedApiKey()) {
+          showToast('เชื่อมต่อ AI ไม่สำเร็จ — หากเปิดไฟล์เองนอก Preview กรุณากดปุ่ม "ตั้งค่า AI Key" ก่อนครับ');
+        } else {
+          showToast('ไม่สามารถเชื่อมต่อผู้ช่วย AI ได้ กรุณาตรวจสอบ API Key หรือลองใหม่อีกครั้ง');
+        }
+      } finally {
+        askBtn.disabled = false;
+        askBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+        loadingBox.classList.add('hidden');
+      }
+    }
+
+    function renderAiAnswer(item) {
+      const { question, scope, data } = item;
+      document.getElementById('aiAnsScopeBadge').textContent = `ขอบเขต: ${scope}`;
+      document.getElementById('aiAnsQuestionTitle').textContent = `คำถาม: ${question}`;
+
+      const renderBullets = (arr) => (arr || []).map(x => `<li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700"><span class="text-[#10B981] font-bold mt-0.5">•</span><span>${escapeHtml(x)}</span></li>`).join('');
+
+      document.getElementById('aiAnswerContent').innerHTML = `
+        <div class="bg-white rounded-xl p-4 border border-[#D1FAE5] space-y-1.5">
+          <h4 class="text-xs font-bold uppercase tracking-wide text-[#0D9488]">1. สรุปคำตอบสั้นๆ</h4>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${escapeHtml(data.summary)}</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-[#D1FAE5] space-y-1.5">
+          <h4 class="text-xs font-bold uppercase tracking-wide text-[#0D9488]">2. มาตราและชื่อกฎหมายที่เกี่ยวข้อง</h4>
+          <ul class="space-y-1">${renderBullets(data.lawsAndArticles)}</ul>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-[#D1FAE5] space-y-1.5">
+          <h4 class="text-xs font-bold uppercase tracking-wide text-[#0D9488]">3. หลักเกณฑ์ / อัตรา / เงื่อนไขสำคัญ</h4>
+          <ul class="space-y-1">${renderBullets(data.keyRules)}</ul>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-[#D1FAE5] space-y-1.5">
+          <h4 class="text-xs font-bold uppercase tracking-wide text-[#0D9488]">4. ข้อแนะนำเชิงปฏิบัติสำหรับ HR</h4>
+          <ul class="space-y-1">${renderBullets(data.hrActionTips)}</ul>
+        </div>
+      `;
+
+      document.getElementById('aiAnswerBox').classList.remove('hidden');
+    }
+
+    function saveCurrentAiAnswer() {
+      if (!latestAiResult) return;
+      const exists = state.savedAiAnswers.some(x => x.question === latestAiResult.question && x.date === latestAiResult.date);
+      if (exists) {
+        showToast('บันทึกคำตอบนี้ไว้แล้วครับ');
+        return;
+      }
+      state.savedAiAnswers.unshift(JSON.parse(JSON.stringify(latestAiResult)));
+      saveState('บันทึกคำตอบข้อกฎหมายเก็บไว้เรียบร้อย');
+      renderSavedAiAnswers();
+    }
+
+    function deleteSavedAiAnswer(id) {
+      state.savedAiAnswers = state.savedAiAnswers.filter(x => x.id !== id);
+      saveState('ลบรายการที่บันทึกแล้ว');
+      renderSavedAiAnswers();
+    }
+
+    function viewSavedAiAnswer(id) {
+      const found = state.savedAiAnswers.find(x => x.id === id);
+      if (!found) return;
+      latestAiResult = found;
+      renderAiAnswer(found);
+      document.getElementById('aiAnswerBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function renderSavedAiAnswers() {
+      const sec = document.getElementById('savedAiSection');
+      const listEl = document.getElementById('savedAiList');
+      const countEl = document.getElementById('savedAiCount');
+      if (!sec || !listEl || !countEl) return;
+      const items = state.savedAiAnswers || [];
+
+      if (items.length === 0) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+      countEl.textContent = items.length;
+      listEl.innerHTML = items.map(it => `
+        <div class="bg-[#F0FDF9] rounded-xl p-3 border border-[#D1FAE5] flex items-start justify-between gap-3">
+          <div class="min-w-0 flex-1 cursor-pointer" onclick="viewSavedAiAnswer('${it.id}')">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white text-[#0D9488] border border-[#D1FAE5]">${escapeHtml(it.scope)}</span>
+              <span class="text-[11px] text-slate-400">${escapeHtml(it.date)}</span>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-800 mt-1 hover:text-[#0D9488] transition">${escapeHtml(it.question)}</p>
+            <p class="text-xs text-slate-600 mt-0.5 line-clamp-2">${escapeHtml(it.data?.summary || '')}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="viewSavedAiAnswer('${it.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-[#0D9488] border border-[#D1FAE5] hover:bg-[#ECFDF5]">ดูเต็ม</button>
+            <button onclick="deleteSavedAiAnswer('${it.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50" title="ลบ">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderHeadcountChecker() {
+      const keys = Object.keys(HEADCOUNT_DATA);
+      document.getElementById('headcountButtons').innerHTML = keys.map(k => {
+        const active = selectedHeadcount === k;
+        return `<button onclick="selectHeadcount('${k}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${active ? 'bg-[#0D9488] text-white shadow-xs' : 'bg-white text-teal-900 border border-[#D1FAE5] hover:bg-[#ECFDF5]'}">${HEADCOUNT_DATA[k].label}</button>`;
+      }).join('');
+
+      const info = HEADCOUNT_DATA[selectedHeadcount];
+      document.getElementById('headcountResult').innerHTML = `
+        <h3 class="text-sm font-bold text-teal-900 mb-2">${info.title}</h3>
+        <ul class="space-y-1.5">
+          ${info.items.map(it => `<li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700"><span class="text-[#10B981] font-bold">✓</span><span>${it}</span></li>`).join('')}
+        </ul>
+      `;
+    }
+
+    function selectHeadcount(k) {
+      selectedHeadcount = k;
+      renderHeadcountChecker();
+    }
+
+    function renderLawCatChips() {
+      const cats = ['ทั้งหมด', ...new Set(LAW_PILLARS.map(l => l.cat))];
+      document.getElementById('lawCatChips').innerHTML = cats.map(c => `
+        <button onclick="setLawCat('${c}')" class="px-3 py-1 rounded-lg text-xs font-medium shrink-0 transition ${selectedLawCat === c ? 'bg-[#0D9488] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${c}</button>
+      `).join('');
+    }
+
+    function setLawCat(c) {
+      selectedLawCat = c;
+      renderLawCatChips();
+      renderLaws();
+    }
+
+    function toggleLaw(id) {
+      expandedLaws[id] = !expandedLaws[id];
+      renderLaws();
+    }
+
+    function saveLawNote(id) {
+      const val = document.getElementById(`lawNote-${id}`).value;
+      state.lawNotes[id] = val;
+      saveState('บันทึกโน้ตของบริษัทเรียบร้อย');
+    }
+
+    function renderLaws() {
+      const q = (document.getElementById('lawSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = LAW_PILLARS.filter(l => {
+        if (selectedLawCat !== 'ทั้งหมด' && l.cat !== selectedLawCat) return false;
+        if (q) {
+          const note = state.lawNotes[l.id] || '';
+          if (!`${l.title} ${l.badge} ${l.keywords} ${note}`.toLowerCase().includes(q)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById('lawsList');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-10 border border-[#D1FAE5] text-center text-sm text-slate-400">ไม่พบหัวข้อกฎหมายที่ค้นหา</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(l => {
+        const open = q ? true : !!expandedLaws[l.id];
+        const note = state.lawNotes[l.id] || '';
+        const badgeCls = l.highlight ? 'bg-[#ECFDF5] text-[#0D9488] border-[#10B981]' : 'bg-slate-100 text-slate-600 border-slate-200';
+        return `
+          <div class="bg-white rounded-2xl border border-[#D1FAE5] shadow-xs overflow-hidden">
+            <button onclick="toggleLaw('${l.id}')" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-[#F0FDF9]/60 transition">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">${l.title}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium border ${badgeCls}">${l.badge}</span>
+              </div>
+              <svg class="w-5 h-5 text-slate-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            ${open ? `
+              <div class="px-5 pb-5 pt-2 border-t border-slate-100 space-y-4">
+                ${l.html}
+                <div class="pt-3 border-t border-slate-100">
+                  <label class="block text-xs font-bold text-teal-900 mb-1.5">📝 โน้ต/ระเบียบเฉพาะของบริษัท (บันทึกเฉพาะบนเครื่องนี้)</label>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <textarea id="lawNote-${l.id}" rows="2" placeholder="เช่น นโยบายบริษัทให้ลากิจ 5 วัน, วันหยุดประเพณีปีนี้ 15 วัน..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0D9488]">${escapeHtml(note)}</textarea>
+                    <button onclick="saveLawNote('${l.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#ECFDF5] text-[#0D9488] hover:bg-emerald-100 border border-[#D1FAE5] transition self-end sm:self-stretch">บันทึกโน้ต</button>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== EXPORT / IMPORT ====================
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hr-workspace-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('สำรองข้อมูล (Export JSON) เรียบร้อย');
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.monthly)) {
+            showToast('ไฟล์สำรองข้อมูลไม่ถูกต้อง');
+            return;
+          }
+          state = { ...getDefaultState(), ...parsed };
+          saveState('กู้คืนข้อมูลเรียบร้อยแล้ว');
+          renderAll();
+        } catch {
+          showToast('ไม่สามารถอ่านไฟล์ JSON ได้');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // ==================== INIT ====================
+    function renderAll() {
+      updateKPIs();
+      renderMonthly();
+      setCustomFilter(customFilter);
+      renderMonthFilterPills();
+      renderAnnualCycle();
+      renderGovPortals();
+      renderGuideCatPills();
+      renderGuides();
+      renderHeadcountChecker();
+      renderLawCatChips();
+      renderLaws();
+    }
+
+    window.onload = function() {
+      switchTab('tasks');
+      renderAll();
+      renderSavedAiAnswers();
+      updateApiKeyStatus();
+    };
+  </script>
+</body>
+</html>
